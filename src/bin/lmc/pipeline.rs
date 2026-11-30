@@ -1,5 +1,5 @@
 use super::Result;
-use lm_connect::pipeline::ExecutionOptions;
+use mini_connectivity::pipeline::ExecutionOptions;
 use std::{
     collections::HashMap,
     io::{self, Write},
@@ -22,7 +22,7 @@ pub(super) fn execute(arguments: PipelineArguments) -> Result<()> {
         eprintln!("Evaluating pipeline");
     }
     let mut sample_progress_displayed = false;
-    let execution_result = lm_connect::pipeline::files::execute_pipeline_from_files(
+    let execution_result = mini_connectivity::pipeline::files::execute_pipeline_from_files(
         &arguments.pipeline_json,
         &arguments.input_paths,
         &arguments.output_directory,

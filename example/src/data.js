@@ -1,4 +1,4 @@
-import { parseAsc } from 'lmConnect';
+import { parseAsc } from 'miniConnectivity';
 
 const GEO_BASE = '/geodata';
 

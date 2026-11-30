@@ -1,7 +1,7 @@
 # JavaScript API
 
 This directory contains code for the JavaScript API for the
-scientific `lmConnect` code.
+scientific `miniConnectivity` code.
 
 ## Build
 

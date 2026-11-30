@@ -1,6 +1,6 @@
 use super::Result;
 use gdal::raster::GdalType;
-use lm_connect::{
+use mini_connectivity::{
     linalg::{
         multigrid::MgOptions,
         real::{scalar, Real},
@@ -109,7 +109,7 @@ fn execute_mixed(
     arguments: &CurrentArguments
 ) -> Result<()> {
     let (resistance, mut source, ground) = read_inputs::<f32>(arguments)?;
-    let result = lm_connect::solve::mixed::solve_raster_sources_mg_mixed_with_options(
+    let result = mini_connectivity::solve::mixed::solve_raster_sources_mg_mixed_with_options(
         &resistance.data,
         resistance.grid.nrows,
         resistance.grid.ncols,

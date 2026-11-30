@@ -1,16 +1,16 @@
 {
-  "name": "lmConnect",
+  "name": "miniConnectivity",
   "type": "module",
   "version": "0.1.1",
   "files": [
-    "lmConnect_bg.wasm",
-    "lmConnect.js",
-    "lmConnect.d.ts",
+    "miniConnectivity_bg.wasm",
+    "miniConnectivity.js",
+    "miniConnectivity.d.ts",
     "index.js",
     "wasm.js",
     "worker.js",
     "parseAsc.js",
-    "lmConnect_bg.wasm.d.ts",
+    "miniConnectivity_bg.wasm.d.ts",
     "index.d.ts"
   ],
   "main": "index.js",

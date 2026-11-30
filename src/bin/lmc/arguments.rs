@@ -1,6 +1,6 @@
 use super::{current::CurrentArguments, pipeline::PipelineArguments, SubcommandArguments};
 use clap::{error::ErrorKind, value_parser, Arg, ArgAction, ArgMatches, Command};
-use lm_connect::{
+use mini_connectivity::{
     linalg::{multigrid::MgOptions, real::Real},
     pipeline::{files::input_names, ExecutionOptions},
 };

@@ -1,9 +1,9 @@
-use lm_connect::linalg::{
+use mini_connectivity::linalg::{
     multigrid::{MgOptions, MgPreconditioner},
     operator::{FineOperator, GroundSpec, Operator, StencilOperator},
     real::{scalar, Real},
 };
-use lm_connect::solve::{self, GroundMode};
+use mini_connectivity::solve::{self, GroundMode};
 
 fn check_solver<F: Real>() {
     let (nr, nc) = (32, 32);
@@ -91,7 +91,7 @@ fn check_solver<F: Real>() {
         }
     }
     // Both preconditioner application paths retain and reuse caller-owned output storage.
-    use lm_connect::linalg::pcg::Preconditioner;
+    use mini_connectivity::linalg::pcg::Preconditioner;
     let fine = FineOperator::Stencil(StencilOperator::new(
         nr,
         nc,
@@ -118,7 +118,7 @@ fn solver_f64() {
 
 #[test]
 fn rasterization_keeps_f64_geometry_and_writes_f32_rasters() {
-    use lm_connect::geospatial::{rasterize_values, GeoTransform};
+    use mini_connectivity::geospatial::{rasterize_values, GeoTransform};
 
     let json = r#"{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"value":7.25},"geometry":{"type":"Polygon","coordinates":[[[286100,78550],[286100.002,78550],[286100.002,78550.002],[286100,78550.002],[286100,78550]]]}}]}"#;
     let transform = GeoTransform { xmin: 286100.0, ymax: 78550.004, cellsize: 0.001 };
@@ -131,7 +131,7 @@ fn rasterization_keeps_f64_geometry_and_writes_f32_rasters() {
 #[cfg(feature = "instrumentation-profile")]
 #[test]
 fn scalar_memory_accounting_counts_values_and_preserves_index_width() {
-    fn profile<F: Real>() -> lm_connect::memory::InstrumentationProfile {
+    fn profile<F: Real>() -> mini_connectivity::memory::InstrumentationProfile {
         let n = 32 * 32;
         solve::solve_raster_sources_mg_stencil_in_place_with_options(
             &vec![F::one(); n],
@@ -146,7 +146,7 @@ fn scalar_memory_accounting_counts_values_and_preserves_index_width() {
             GroundMode::Shunt,
             MgOptions::default(),
         );
-        lm_connect::memory::take_profile().unwrap()
+        mini_connectivity::memory::take_profile().unwrap()
     }
     let a = profile::<f32>();
     let b = profile::<f64>();
@@ -167,7 +167,7 @@ fn scalar_memory_accounting_counts_values_and_preserves_index_width() {
 #[ignore = "full 2000x2000 scenario validation"]
 fn full_scenario_residuals() {
     fn run<F: Real>(scenario: &str) {
-        use lm_connect::raster::io::parse_asc_typed;
+        use mini_connectivity::raster::io::parse_asc_typed;
         let folder = format!("scripts/scenarios/{scenario}");
         let resistance = parse_asc_typed::<F, _>(format!("{folder}/resistance.asc"));
         let mut source = parse_asc_typed::<F, _>(format!("{folder}/source.asc"));

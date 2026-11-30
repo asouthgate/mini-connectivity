@@ -9,9 +9,9 @@ import {
   NamedInputArrays,
   run_resistance_pipeline_browser,
   rasterize_geojson,
-} from 'lmConnect/lmConnect.js';
-import wasmUrl from 'lmConnect/lmConnect_bg.wasm?url';
-import { parseAsc } from 'lmConnect';
+} from 'miniConnectivity/miniConnectivity.js';
+import wasmUrl from 'miniConnectivity/miniConnectivity_bg.wasm?url';
+import { parseAsc } from 'miniConnectivity';
 import { exampleDefaults, exampleFeatureMasks, exampleModel } from '../data';
 import modelTemplate from '../../chudleigh-model.json';
 import { SCENARIOS, scenarioMasks, scenarioResistance } from '../scenarios';

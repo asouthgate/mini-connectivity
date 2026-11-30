@@ -1,7 +1,7 @@
 //! Command-line entry point for bat roost location estimation.
 
-use lm_connect::roost::io::{aggregate_with_warnings, count_calls, read_detectors, read_sunset};
-use lm_connect::roost::compute_error_surface;
+use mini_connectivity::roost::io::{aggregate_with_warnings, count_calls, read_detectors, read_sunset};
+use mini_connectivity::roost::compute_error_surface;
 
 fn read_to_string(path: &str) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))
