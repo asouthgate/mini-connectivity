@@ -1,5 +1,5 @@
 {
-  "name": "lmConnect-example",
+  "name": "miniConnectivity-example",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "lmConnect": "file:../lib",
+    "miniConnectivity": "file:../lib",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.26.0"

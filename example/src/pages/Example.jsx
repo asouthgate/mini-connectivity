@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { rasterizeGeojsonAsync, runResistancePipelineBrowserAsync, solveCurrentAsync } from 'lmConnect';
+import { rasterizeGeojsonAsync, runResistancePipelineBrowserAsync, solveCurrentAsync } from 'miniConnectivity';
 import RasterView from '../components/RasterView';
 import { StatusBar } from '../components/StatusBar';
 import { exampleDefaults, exampleFeatureMasks, exampleModel, loadExampleData } from '../data';

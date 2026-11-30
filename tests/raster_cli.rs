@@ -1,7 +1,7 @@
 #![cfg(feature = "bin")]
 
 use gdal::spatial_ref::SpatialRef;
-use lm_connect::raster::io::{read_raster, write_raster, RasterGrid};
+use mini_connectivity::raster::io::{read_raster, write_raster, RasterGrid};
 use serde_json::json;
 use std::{fs, path::PathBuf, process::Command};
 

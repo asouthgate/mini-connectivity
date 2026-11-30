@@ -1,4 +1,4 @@
-//! lmConnect: Low-memory Biological Connectivity Analysis.
+//! miniConnectivity: Low-memory Biological Connectivity Analysis.
 //!
 //! Raster-based connectivity analysis for native Rust and WebAssembly.
 //!
@@ -26,7 +26,7 @@
 //! Use the module APIs for Rust inputs and structured results. For example:
 //!
 //! ```
-//! use lm_connect::current::{solve_raster_sources_mg_stencil, GroundMode};
+//! use mini_connectivity::current::{solve_raster_sources_mg_stencil, GroundMode};
 //!
 //! let (nrows, ncols) = (32, 32);
 //! let resistance = vec![1.0_f64; nrows * ncols];

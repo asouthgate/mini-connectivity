@@ -2,13 +2,13 @@
 
 use clap::{value_parser, Arg, ArgAction, Command};
 use gdal::raster::GdalType;
-use lm_connect::linalg::{
+use mini_connectivity::linalg::{
     multigrid::MgOptions,
     real::{scalar, Real},
 };
-use lm_connect::memory::{take_profile, InstrumentationProfile};
-use lm_connect::raster::io::{read_raster_typed, require_aligned, Raster};
-use lm_connect::solve::{self, AnnotatedOutput, GroundMode, RasterOutput};
+use mini_connectivity::memory::{take_profile, InstrumentationProfile};
+use mini_connectivity::raster::io::{read_raster_typed, require_aligned, Raster};
+use mini_connectivity::solve::{self, AnnotatedOutput, GroundMode, RasterOutput};
 use serde::Serialize;
 use std::{io, path::PathBuf};
 
