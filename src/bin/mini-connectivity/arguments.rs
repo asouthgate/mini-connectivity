@@ -256,7 +256,7 @@ fn build_cli(mode: Option<&str>, names: &[String]) -> Result<Command, clap::Erro
         &[]
     };
     let full_inputs = if mode == Some("full") { names } else { &[] };
-    Ok(Command::new("lmc")
+    Ok(Command::new("mini-connectivity")
         .version(env!("CARGO_PKG_VERSION"))
         .about("Calculate resistance and current maps")
         .subcommand_required(true)

@@ -36,7 +36,7 @@ fn raster_argument(name: &'static str, description: &'static str) -> Arg {
 }
 
 fn command() -> Command {
-    Command::new("lmc-profile")
+    Command::new("mini-connectivity-profile")
         .about("Profile one connectivity solve on aligned ASC or GeoTIFF rasters")
         .arg(raster_argument("resistance", "Resistance raster"))
         .arg(raster_argument("source", "Current source raster"))
@@ -209,7 +209,7 @@ mod tests {
     #[test]
     fn input_paths_and_diagnostic_flags_are_explicit() {
         let arguments = [
-            "lmc-profile",
+            "mini-connectivity-profile",
             "--resistance",
             "resistance.asc",
             "--source",

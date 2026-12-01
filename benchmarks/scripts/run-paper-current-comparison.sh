@@ -10,7 +10,7 @@ sed -e "s|^output_file = .*|output_file = $work_dir/results.out|" \
   -e 's/^write_as_tif = .*/write_as_tif = False/' tests/cs.ini > "$work_dir/cs.ini"
 julia --startup-file=no -e 'using Circuitscape; Circuitscape.compute(ARGS[1])' "$work_dir/cs.ini"
 
-bin/lmc current \
+bin/mini-connectivity current \
   --resistance benchmarks/results/chudleigh/resistance_500.asc \
   --source example/public/geodata/source_500.asc \
   --ground example/public/geodata/ground_500.asc \

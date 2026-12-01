@@ -62,7 +62,7 @@
 //! [`roost`] provides acoustic-detector-based roost estimation. The `bin` Cargo
 //! feature enables native command-line tools and raster file I/O dependencies;
 //! `instrumentation-profile` enables solver memory instrumentation. The
-//! `developer` feature enables the `lmc-profile` executable and its dependencies.
+//! `developer` feature enables the `mini-connectivity-profile` executable and its dependencies.
 
 pub mod current;
 pub mod pipeline;

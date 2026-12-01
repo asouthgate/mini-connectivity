@@ -14,7 +14,7 @@ echo "Running sampling benchmark with the following parameters:
   Inputs directory: $inputs
   Output directory: $output"
 
-exec bin/lmc full --model "$scenario_directory/sampling-model.json" \
+exec bin/mini-connectivity full --model "$scenario_directory/sampling-model.json" \
     --fixed "$inputs/fixed.tif" --light "$inputs/light.tif" \
     --source "$inputs/source.tif" --ground "$inputs/ground.tif" \
     --samples 100 --threads 16 --seed 0 --save-samples --output-dir "$output" -v

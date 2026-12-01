@@ -1,5 +1,5 @@
 [package]
-name = "miniConnectivity"
+name = "mini-connectivity"
 version = "0.3.0"
 edition = "2021"
 description = "Low-memory Biological Connectivity Analysis"
@@ -35,17 +35,17 @@ developer = ["bin", "instrumentation-profile"]
 wasm-threads = ["dep:rayon"]
 
 [[bin]]
-name = "lmc"
-path = "src/bin/lmc/main.rs"
+name = "mini-connectivity"
+path = "src/bin/mini-connectivity/main.rs"
 required-features = ["bin"]
 
 [[bin]]
-name = "lmc-profile"
+name = "mini-connectivity-profile"
 path = "src/bin/lmc-profile.rs"
 required-features = ["developer"]
 
 [[bin]]
-name = "lmc-roost"
+name = "mini-connectivity-roost"
 path = "src/bin/lmc-roost.rs"
 required-features = ["bin"]
 
