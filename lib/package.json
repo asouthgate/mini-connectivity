@@ -1,7 +1,7 @@
 {
   "name": "miniConnectivity",
   "type": "module",
-  "version": "0.1.1",
+  "version": "0.3.0",
   "files": [
     "miniConnectivity_bg.wasm",
     "miniConnectivity.js",
