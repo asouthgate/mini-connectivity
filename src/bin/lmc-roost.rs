@@ -8,10 +8,10 @@ fn read_to_string(path: &str) -> Result<String, String> {
 }
 
 const USAGE: &str = "\
-lmc-roost: estimate a bat roost location from call data
+mini-connectivity-roost: estimate a bat roost location from call data
 
 USAGE:
-    lmc-roost --detectors <detectors.csv> --master <master.csv> [OPTIONS]
+    mini-connectivity-roost --detectors <detectors.csv> --master <master.csv> [OPTIONS]
 
 OPTIONS:
     --detectors <path>       Path to *_detectors.csv (required)

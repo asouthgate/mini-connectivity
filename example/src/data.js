@@ -1,4 +1,4 @@
-import { parseAsc } from 'miniConnectivity';
+import { parseAsc } from 'mini-connectivity';
 
 const GEO_BASE = '/geodata';
 

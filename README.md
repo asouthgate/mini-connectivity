@@ -11,14 +11,14 @@ To build and use the command-line application:
 make cli
 ```
 
-Use `lmc resistance` to generate resistance, `lmc current` to solve an existing
-resistance raster, or `lmc full` to generate resistance and solve current in one run.
-See `lmc --help` and `lmc <command> --help` for options.
+Use `mini-connectivity resistance` to generate resistance, `mini-connectivity current` to solve an existing
+resistance raster, or `mini-connectivity full` to generate resistance and solve current in one run.
+See `mini-connectivity --help` and `mini-connectivity <command> --help` for options.
 
-To run the `lmc current` solver on example datasets, run
+To run the `mini-connectivity current` solver on example datasets, run
 
 ```sh
-./bin/lmc current \
+./bin/mini-connectivity current \
   --resistance example/public/geodata/base_resistance_500.asc \
   --source example/public/geodata/source_500.asc \
   --ground example/public/geodata/ground_500.asc \
@@ -31,7 +31,7 @@ We use a simple DAG system to define configurable process pipelines specified vi
 See [Resistance pipeline JSON specification](docs/pipeline-json-spec.md) for details.
 
 ```sh
-./bin/lmc resistance \
+./bin/mini-connectivity resistance \
   --threads 4 \
   --model example/horseshoe-bat-model.json \
   --dtm example/data/resistance/dtm.tif \
@@ -46,12 +46,12 @@ See [Resistance pipeline JSON specification](docs/pipeline-json-spec.md) for det
   --output-dir results/
 ```
 
-See `lmc resistance --help` for command-line flags.
+See `mini-connectivity resistance --help` for command-line flags.
 
-To run the `lmc current` solver on that resistance map in low-memory mixed-precision mode:
+To run the `mini-connectivity current` solver on that resistance map in low-memory mixed-precision mode:
 
 ```sh
-./bin/lmc current \
+./bin/mini-connectivity current \
   --resistance results/total_resistance.tif \
   --source example/data/resistance/source.tif \
   --ground example/data/resistance/ground.tif \
@@ -59,7 +59,7 @@ To run the `lmc current` solver on that resistance map in low-memory mixed-preci
   --output current.tif
 ```
 
-See `lmc current --help` for command-line flags.
+See `mini-connectivity current --help` for command-line flags.
 
 ### Sampling resistance and current
 
@@ -104,7 +104,7 @@ Run five samples with seed 42, calculating current from each resistance map and
 saving every sample:
 
 ```sh
-./bin/lmc full \
+./bin/mini-connectivity full \
   --threads 4 \
   --model sampled-model.json \
   --dtm example/data/resistance/dtm.tif \
@@ -127,7 +127,7 @@ For the same five samples and summary maps without saving individual samples,
 use the same seed and omit `--save-samples`:
 
 ```sh
-./bin/lmc full \
+./bin/mini-connectivity full \
   --threads 4 \
   --model sampled-model.json \
   --dtm example/data/resistance/dtm.tif \
@@ -169,7 +169,7 @@ To build the CLI utiliies:
 make cli
 ```
 
-To also build the scenario/benchmark extras (the `lmc` executable and
+To also build the scenario/benchmark extras (the `mini-connectivity` executable and
 the prepared scenario rasters), run:
 
 ```
@@ -205,5 +205,5 @@ make test
 The Rust crate here has a few feature flags. 
 
 - `bin`: compiles the main CLI executables. 
-- `developer`: enables the `lmc-profile` executable.
+- `developer`: enables the `mini-connectivity-profile` executable.
 - `instrumentation-profile`: enables solver memory instrumentation in the library.

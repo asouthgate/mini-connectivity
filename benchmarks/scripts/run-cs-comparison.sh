@@ -42,7 +42,7 @@ for scenario in point_lights dsm linear_res; do
       fi
       echo "$scenario: run $run/5, Rust low-memory MG $precision"
       printf '\nscenario=%s run=%s\nprecision=%s tol=%s\n' "$scenario" "$run" "$precision" "$tol" >> "$trace"
-      /usr/bin/time -v bin/lmc current \
+      /usr/bin/time -v bin/mini-connectivity current \
         --resistance "benchmarks/scenarios/$scenario/resistance.asc" \
         --source "benchmarks/scenarios/$scenario/source.asc" \
         --ground "benchmarks/scenarios/$scenario/ground.asc" \

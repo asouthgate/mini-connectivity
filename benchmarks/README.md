@@ -63,19 +63,19 @@ From the repository root, generate the three residual traces:
 
 ```sh
 make bench-inputs
-cargo build --release --features developer --bin lmc-profile
+cargo build --release --features developer --bin mini-connectivity-profile
 mkdir -p benchmarks/results
-target/release/lmc-profile \
+target/release/mini-connectivity-profile \
   --resistance benchmarks/results/chudleigh/resistance_2000.asc \
   --source example/public/geodata/source_2000.asc --ground example/public/geodata/ground_2000.asc \
   --ground-mode shunt --solver mg --precision f64 --residuals \
   > /dev/null 2> benchmarks/results/chudleigh-explicit.log
-target/release/lmc-profile \
+target/release/mini-connectivity-profile \
   --resistance benchmarks/results/chudleigh/resistance_2000.asc \
   --source example/public/geodata/source_2000.asc --ground example/public/geodata/ground_2000.asc \
   --ground-mode shunt --solver mg-lowmem --precision f64 --residuals \
   > /dev/null 2> benchmarks/results/chudleigh-lowmem.log
-target/release/lmc-profile \
+target/release/mini-connectivity-profile \
   --resistance benchmarks/results/chudleigh/resistance_2000.asc \
   --source example/public/geodata/source_2000.asc --ground example/public/geodata/ground_2000.asc \
   --ground-mode shunt --solver mg-lowmem --precision mixed --residuals \
@@ -101,7 +101,7 @@ Some instrumentation code has been developed. To make use of this for memory pro
 ```sh
 make bench-inputs
 mkdir -p benchmarks/results
-cargo run --profile release-prof --features developer --bin lmc-profile -- \
+cargo run --profile release-prof --features developer --bin mini-connectivity-profile -- \
   --resistance benchmarks/results/chudleigh/resistance_500.asc \
   --source example/public/geodata/source_500.asc --ground example/public/geodata/ground_500.asc \
   --solver mg --ground-mode shunt > benchmarks/results/profile.json
@@ -112,7 +112,7 @@ Then run with `--solver mg-lowmem` for the `lowmem` version:
 
 ```sh
 cargo run --profile release-prof --features developer \
-  --bin lmc-profile -- \
+  --bin mini-connectivity-profile -- \
   --resistance benchmarks/results/chudleigh/resistance_500.asc \
   --source example/public/geodata/source_500.asc --ground example/public/geodata/ground_500.asc \
   --solver mg-lowmem --ground-mode shunt > profile-lowmem.json

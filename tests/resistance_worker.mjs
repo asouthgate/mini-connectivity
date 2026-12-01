@@ -329,7 +329,7 @@ test('sampled browser runs return resistance and current statistics without reta
   assert.deepEqual([...result.resistance.mean], [1, Math.fround(14 / 3), 28]);
   assert.deepEqual([...result.resistance.variance], [0, Math.fround(28 / 3), 1008]);
   assert.ok(!Object.hasOwn(result.layers, "resistance"));
-  const wasm = await import('../lib/miniConnectivity.js');
+  const wasm = await import('../lib/mini-connectivity.js');
   const runWithThreads = threads => runResistancePipelineBrowserAsync(
     JSON.stringify(definition), { data }, { nrows: 1, ncols: 3, cellsize: 1 }, { ...options, threads },
   );

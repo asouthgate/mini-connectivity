@@ -2,7 +2,7 @@ export type RasterInput = Float32Array | Float64Array | number[];
 export type Precision = "f32" | "f64" | "mixed";
 
 export function load(): Promise<void>;
-export { downsample_raster as downsampleRaster, upsample_raster as upsampleRaster } from "./miniConnectivity.js";
+export { downsample_raster as downsampleRaster, upsample_raster as upsampleRaster } from "./mini-connectivity.js";
 
 export interface CurrentSolverOptions {
   maxIter?: number;

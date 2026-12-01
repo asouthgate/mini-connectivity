@@ -1,16 +1,16 @@
 {
-  "name": "miniConnectivity",
+  "name": "mini-connectivity",
   "type": "module",
   "version": "0.3.0",
   "files": [
-    "miniConnectivity_bg.wasm",
-    "miniConnectivity.js",
-    "miniConnectivity.d.ts",
+    "mini-connectivity_bg.wasm",
+    "mini-connectivity.js",
+    "mini-connectivity.d.ts",
     "index.js",
     "wasm.js",
     "worker.js",
     "parseAsc.js",
-    "miniConnectivity_bg.wasm.d.ts",
+    "mini-connectivity_bg.wasm.d.ts",
     "index.d.ts"
   ],
   "main": "index.js",
