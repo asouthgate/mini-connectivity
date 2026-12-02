@@ -1,7 +1,7 @@
 # JavaScript API
 
 This directory contains code for the JavaScript API for the
-scientific `miniConnectivity` code.
+scientific `mini-connectivity` code.
 
 ## Build
 
