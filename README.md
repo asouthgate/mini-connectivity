@@ -1,4 +1,4 @@
-# miniConnectivity: Low-memory Biological Connectivity Analysis
+# mini-connectivity: Low-memory Biological Connectivity Analysis
 
 This software provides an implementation of connectivity analysis suitable for use in a memory-constrained environment (such as a Wasm/browser or high-throughput applications), using a geometric multigrid conjugate gradient solver. This can enable certain kinds of 
 interactive connectivity modelling for biological systems, such as ecological mapping. It can also be used to enable greater parallelism, such as in sampling algorithms.

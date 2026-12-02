@@ -1,4 +1,4 @@
-//! miniConnectivity: Low-memory Biological Connectivity Analysis.
+//! mini-connectivity: Low-memory Biological Connectivity Analysis.
 //!
 //! Raster-based connectivity analysis for native Rust and WebAssembly.
 //!
