@@ -1,0 +1,7 @@
+Circuit theory has been successfully applied to ecological connectivity modelling. This generally requires gigabytes of memory per current map, posing a challenge for several use-cases, such as analysis of uncertainty in resistance parameters.
+In addition, existing tools are not designed for incorporation into web applications, and generally require backend infrastructure, which can be costly and introduce privacy and data governance concerns.
+
+Motivated by these challenges, we developed an efficient, memory-optimised connectivity analysis library in Rust, alongside JavaScript bindings via WebAssembly, with customisable resistance pipelines and parameter sampling.
+
+Our approach requires 7 times less memory than the existing state of the art. We demonstrate that lower memory presents opportunities for parallelism,
+such as in the context of algorithms that require sampling. We also integrate our method into our geospatial modelling web application, RoostMapper. Our library has the potential to reduce backend operational complexity, resource requirements, and overall cost across several use-cases.
