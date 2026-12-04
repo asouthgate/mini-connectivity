@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-LABELS = {"dsm": "Digital surface model", "linear_res": "Linear resistance", "point_lights": "Point lights"}
+LABELS = {"dsm": "Digital surface\nmodel", "linear_res": "Linear resistance", "point_lights": "Point lights"}
 MARKER = re.compile(r"^scenario=(\S+) run=\d+[ \t]*$", re.MULTILINE)
 
 
@@ -41,7 +41,7 @@ def parse_trace(path):
 
 
 def plot_comparison(mixed, rust, cs, output):
-    fig, axes = plt.subplots(2, 1, figsize=(10, 9), sharex=True)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.1), sharex=True, subplot_kw={"box_aspect": 0.7})
     scenarios = [scenario for scenario in LABELS
                  if scenario in mixed or scenario in rust or scenario in cs]
     x = np.arange(len(scenarios))
@@ -63,9 +63,11 @@ def plot_comparison(mixed, rust, cs, output):
         ax.set_ylim(bottom=0)
         ax.grid(axis="y", alpha=0.3)
         ax.set_axisbelow(True)
-    axes[0].legend()
-    axes[1].set_xticks(x, [LABELS[scenario] for scenario in scenarios])
-    fig.tight_layout()
+        ax.set_xticks(x, [LABELS[scenario] for scenario in scenarios])
+
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=3, frameon=False)
+    fig.tight_layout(rect=(0, 0, 1, 0.93), w_pad=4)
     fig.savefig(output, dpi=300)
     plt.close(fig)
 

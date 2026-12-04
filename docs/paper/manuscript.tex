@@ -4,10 +4,10 @@ Connectivity analysis has found useful application in ecological modelling,
 population genetics, and conservation \manuscriptcite{mcrae2008using, mcrae2006isolation, mcrae2007circuit}, 
 including software such as Circuitscape \manuscriptcite{mcrae2016circuitscape}, Omniscape \manuscriptcite{landau2021omniscape}
 and R packages such as \texttt{gdistance} \manuscriptcite{van2017r}.
-Tools employing circuit theory, such as Circuitscape, offer advantages beyond least-cost methods \manuscriptcite{mcrae2007circuit},
-which is available in a range of software and packages across different languages
+Tools employing circuit theory, such as Circuitscape, offer advantages beyond least-cost path methods \manuscriptcite{mcrae2007circuit},
+which generally consider a single, least-cost path. Least-cost methods are available in a range of software and packages across different languages
 (e.g. Linkage Mapper \manuscriptcite{mcrae2011linkagemapper}, \texttt{pycda} \manuscriptcite{koehl2024pycda}, ArcGIS \manuscriptcite{esri2026arcgis}).
-At the same time, these modelling approaches can require large compute resources, such as cloud instances or servers,
+At the same time, circuit theory approaches can require large compute resources, such as cloud instances or servers,
 which in turn require technical expertise to operate and maintain. As an example of scale, 
 the Julia implementation of Circuitscape was previously benchmarked 
 using 384 GB of RAM with a 437 million pixel input \manuscriptcite{hall2021circuitscape}.
@@ -31,7 +31,7 @@ In addition, web applications may integrate complex user controls
 (e.g. modelling controls directly on a map) that are time consuming to complete using scientific scripts,
 requiring expertise not always available to users outside of academia.
 
-WebAssembly has found use in several scientific projects, including: Pyodide, a CPython port, supporting installs of NumPy and SciPy, amongst other packages\manuscriptcite{pyodide2026};
+WebAssembly has found use in several scientific projects, including: Pyodide, a CPython port, supporting installs of NumPy and SciPy, amongst other packages \manuscriptcite{pyodide2026};
 WebR \manuscriptcite{webr2026}, a WebAssembly compilation of the R language; ITK-Wasm, for spatial/image analysis \manuscriptcite{itkwasm2026}. 
 Application domains include software for mapping pipeline corrosion \manuscriptcite{guarneri2024web}, viral genomics \manuscriptcite{ji2024viralwasm}, or cancer genome visualisation \manuscriptcite{finney2018chromatic}.
 
@@ -218,7 +218,7 @@ with
 We implemented a memory-optimised mode for the solver in order to trade time for memory efficiency in
 the browser context where memory constraints can be more important.
 The first optimisation we make is to take a hybrid approach to matrix storage. 
-The largest data structure during run-time is the fine Laplacian in \eqref{eq:system}, with off diagonal entries
+The largest data structure during run-time is the fine Laplacian in Equation \eqref{eq:system}, with off diagonal entries
 
 \[
 L_{ij}=-C_{ij}=-\frac{2}{R_i+R_j},
@@ -228,11 +228,11 @@ and diagonal entries
 \[
 L_{ii} = \sum_{j\in N(i)} C_{ij} + a_i,
 \]
-where $a_i$ is the shunt, as in \eqref{eq:shunt}.
+where $a_i$ is the shunt, as in Equation \eqref{eq:shunt}.
 
 In the explicit representation, this Laplacian can be pre-computed before the CG algorithm.
 This is straightforward to replace with an implicit representation that computes
-entries lazily from the input conductance values with an additional averaging operation
+entries on every access from the input conductance values with an additional averaging operation
 per access. 
 
 The level-1 Laplacian can also be made implicit to avoid storage.
@@ -258,15 +258,14 @@ generally only visible on log plots, we implemented
 a final post-solver Jacobi smoothing sweep to address any remaining small-scale grid artifacts resulting
 from the main algorithm.
 
-For a number of our tested scenarios, 32-bit mode for Circuitscape and our own 32-bit implementation failed to converge. 
-As such, we additionally implemented a mixed-precision implementation using 64-bit intermediates
+We additionally implemented a mixed-precision implementation using 64-bit intermediates
 to improve convergence while minimising memory usage. We assessed this mixed-precision mode with our
 full 64-bit implementation.
 
 \subsection{Workflow execution}
 
-Different use-cases for different model species may require different inputs.
 In order to support pipelines with different data sources and operational requirements,
+such as for different model species,
 we developed a light-weight workflow runner supporting configurable JSON inputs.
 This was implemented with a directed acyclic graph (DAG),  
 as is common in workflow managers such as in Nextflow \manuscriptcite{di2017nextflow}.
@@ -281,24 +280,8 @@ where each process takes a different parameter value.
 the memory required would be $O(tM)$ where $t$
 is the process count and $M$ the memory per-pipeline solve. Each per-process DAG would
 require a copy of the input data and any intermediate data that could otherwise be shared.
-
-Instead of the naive approach, we generate a second expanded graph,
-with each sample an operation expanded into its own node.
-In implementation we refer to this as the task pipeline graph.
-From this larger graph we generate a task queue. 
-The graph topology and sequence of executions determines the
-overall memory consumption. 
-It is non-trivial to determine the optimal sequence of nodes, since the memory
-held in association with any node can only be released when downstream nodes have been processed.
 Determining the minimum memory sequence for DAG execution, even in a single-threaded case, is NP-hard \manuscriptcite{marchal2019limiting}.
-
-Our workflow graph has some repeated structure offering heuristics for scheduling. 
-Each complete sample vector of parameters induces a repeated structure in the graph.
-Nodes upstream of sampled nodes are shared between samples and consume a fixed memory floor.
-After these shared deterministic nodes are computed, each sample is a downstream subgraph with a repeated 
-topology. The number of operations in the DAG is assumed to be much fewer than the number of samples.
-As such, once a schedule is chosen for a few samples, it can then be reused, increasing
-the predictability of memory used during execution.
+We use multithreaded execution on the DAG with heuristics for task execution.
 
 \subsection{Test datasets and benchmarking}
 
@@ -317,11 +300,11 @@ For raster landscape feature resistance, we took the feature height as resistanc
 These parameters were arbitrary and chosen to introduce variation into the test resistance map inputted into current calculation.
 In practice, these parameters can be set freely.
 
-For comparison of our low-memory approach with Circuitscape v6.1.0, we used three scenarios from three realistic resistance maps, spanning 
+For comparison of our low-memory approach with Circuitscape v6.1.0, we used three scenarios from three resistance maps spanning 
 maps rich in both low- and high-frequency variation. We used a final residual tolerance of $1\times10^{-4}$ for both 64-bit implementations 
 and $1\times10^{-3}$ for our mixed-precision implementation.
 For the three scenarios, parameters for features such as roads and point lights were taken from \manuscriptcite{finch2020modelling}.
-These scenarios are shown in \ref{fig:grid_panel_scenarios}.
+These scenarios are shown in Figure \ref{fig:grid_panel_scenarios}.
 
 Reduced memory consumption raises the potential for greater parallelism with fewer compute resources. 
 To demonstrate an application of this, we applied our method to assessment of sensitivity of current maps to changes in underlying resistance map parameterisation. 
@@ -346,7 +329,7 @@ The RoostMapper example can be viewed at \url{roostmapper.cardiff.ac.uk}.
 
 Figure \ref{fig:benchmarking} shows time and memory benchmarks as a function of raster size for the explicit MGCG, memory-optimised MGCG, and low-memory mixed-precision MGCG modes,
 tested on the Chudleigh example dataset.
-For the low-memory mode, run-time increased modestly for a large reduction in memory. For the $2000\times2000$ rasters, the low-memory and low-memory mixed-precision implementation used
+For the low-memory mode, run-time increased modestly for a large reduction in memory. For the $2000\times2000$ pixel rasters, the low-memory and low-memory mixed-precision implementation used
 under 300 MB, compared to 800 MB used in the explicit mode. This trade-off was reflected in runtime, where solving the largest rasters took approximately $3\times$ longer.
 For the browser context, this trade-off can enable workloads not practically possible otherwise,
 such as for high-resolution LIDAR data at $1$ metre per pixel, covering several kilometres.
@@ -401,7 +384,7 @@ and resistance parameterisations, we expect similar run-times across geographic 
 \makebox[\textwidth][c]{%
   \includegraphics[width=\manuscriptwidefigurewidth]{figures/grid-panel-scenarios.png}%
 }
-\caption{Three scenarios used for 2000$\times$2000 rasters tests. Each column represents resistance, source, ground, and computed current maps. The point-light resistance (bottom left) and current maps (right column) are quantile colormapped (white asterisk) for improved visualisation. The scenarios include varying features. The third contains resistance values spanning several orders of magnitude, with sharp discontinuities across the landscape.}
+\caption{Three scenarios from the Brixham dataset used for 2000$\times$2000 rasters tests. Each column represents resistance, source, ground, and computed current maps. The point-light resistance (bottom left) and current maps (right column) are quantile colormapped (white asterisk) for improved visualisation. The scenarios include varying features. The third contains resistance values spanning several orders of magnitude, with sharp discontinuities across the landscape.}
 \label{fig:grid_panel_scenarios}
 \end{figure}
 
@@ -433,7 +416,7 @@ In this case, we enable purely frontend connectivity analysis for analysing dark
 \makebox[\textwidth][c]{%
   \includegraphics[width=\manuscriptwidefigurewidth]{figures/current-standard-deviation.png}%
 }
-\caption{Point-light scenario with sampled point-light maximum resistance values between $10^3$ and $10^8$. 
+\caption{Point-light scenario with sampled point-light maximum resistance values between $10^3$ and $10^8$ (arbitrary units). 
 Panels (a), (b), and (c) show single-sample current maps with sampled minimum ($1.0\times10^3$), median ($9.3\times10^5$), and
 maximum ($9.6\times10^7$). As can be seen in these panels, a qualitative difference is observed between
 the median and maximum, implying that a resistance of $9.3\times10^5$ is insufficient to capture the barriers
@@ -448,7 +431,7 @@ that form with a resistance of $9.6\times10^7$. (d) shows standard deviation of 
 }
 \caption{Example integration of mini-connectivity into our geospatial web application, RoostMapper. mini-connectivity was used
 here to implement front-end connectivity analysis entirely within the user's browser, for analysing
-dark corridors, and producing images of up to $2000\times2000$.}
+dark corridors, and producing images of up to $2000\times2000$ pixels.}
 \label{fig:roostmapper_integration}
 \end{figure}
 
