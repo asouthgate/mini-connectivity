@@ -95,14 +95,13 @@ Notice from the units of each side that $a_i$ is a conductance, $a_i \cdot g_i$ 
 \subsection{Modes}
 
 The simplest run mode is for a source and sink pair, equivalent to a conditional random walk (paths of those that travel from source to sink). Circuitscape offers an `advanced' mode, where a raster specifying sources and grounds can be provided, and a `pairwise' mode \manuscriptcite{hall2021circuitscape}, for which users can specify $n \choose 2$ pairwise solves from pairs of $n$ nodes, or $n \times m$ simulations between $n$ sources and $m$ sinks. In Omniscape, a circular moving window is used with a central ground, computed across the entire landscape, and combined \manuscriptcite{landau2021omniscape}.
-
 Each approach has different assumptions and interpretation. We implement an equivalent to the `advanced' mode, with $0V$ ground pixels or pixels connected to ground via shunt, with fixed source injection.
 
 \subsection{Solver}
 
 In Circuitscape, conjugate gradient with algebraic multigrid or a Cholesky solver is used via optimised libraries that are not designed for the Wasm context. In order to keep the Wasm binary small, we implement a conjugate gradient (CG) solver and compare several preconditioners (see below).
 
-A good description of the CG method can be found in \manuscriptcite{shewchuk1994introduction} or \manuscriptcite[Ch. 4]{leveque2007finite}. Since we implement it manually for Wasm, a brief explanation follows. We solve the system from \eqref{eq:system},
+A good description of the CG method can be found in \manuscriptcite{shewchuk1994introduction} or \manuscriptcite[Ch. 4]{leveque2007finite}. Since we implement it manually for Wasm, a brief explanation follows. We solve the system from Equation \eqref{eq:system},
 
 \[
 \mathbf{L}\mathbf{v} = \mathbf{s},
@@ -114,19 +113,19 @@ which is equivalent to minimising the energy function
 f(\mathbf{v}) = \frac{1}{2} \mathbf{v}^T \mathbf{L}\mathbf{v} - \mathbf{v}^T\mathbf{s},
 \end{equation}
 
-since, when taking the negative gradient, we get the residual error for our system,
+since, when taking the negative gradient, we get the residual (error in current) for our system,
 
 \[
 -\nabla f(\mathbf{v}) = \mathbf{s} - \mathbf{L}\mathbf{v} = \mathbf{r}.
 \]
 
-For an iterative solver, at iteration $k$, the residual $\mathbf{r}_k$ is computed. Stepping a distance $\alpha_k$ in the direction $\mathbf{r}_k$ at step $k$ gives us the new guess
+So the energy function objective decreases most quickly in the direction of the system residual. For an iterative solver, at iteration $k$, the residual $\mathbf{r}_k$ is computed. Stepping a distance $\alpha_k$ in the direction $\mathbf{r}_k$ at step $k$ gives us the new guess
 
 \[
 \mathbf{v}_{k+1} = \mathbf{v}_{k} + \alpha_k \mathbf{r}_k.
 \]
 
-Since \eqref{eq:energy} is a quadratic function, it is convex given a positive semi-definite $\mathbf{L}$ \manuscriptcite[Ch. 3.1.4]{vandenberghe2004convex}. Taking the gradient and choosing an optimal step size $\alpha_k$ achieves the global minimum for a slice of $f(\mathbf{v})$, in the direction $\mathbf{r}_k$. Using this approach, the next step will be orthogonal to the previous one, since if it were not, the previous one would not have been the furthest (best) possible step. In steepest descent, to get the best step, applying calculus to the energy function it can be shown (see \manuscriptcite[Ch. 4]{leveque2007finite}) that
+Since \eqref{eq:energy} is a quadratic function, it is convex given a positive definite $\mathbf{L}$ \manuscriptcite[Ch. 3.1.4]{vandenberghe2004convex}. Taking the gradient and choosing an optimal step size $\alpha_k$ achieves the global minimum for a slice of $f(\mathbf{v})$, in the direction $\mathbf{r}_k$. Using this approach, the next step will be orthogonal to the previous one, since if it were not, the previous one would not have been the furthest (best) possible step. In steepest descent, to get the best step, applying calculus to the energy function it can be shown (see \manuscriptcite[Ch. 4]{leveque2007finite}) that
 
 \[
 \alpha_{k} = \frac{\mathbf{r}_{k}^T \mathbf{r}_k}{\mathbf{r}_k^T \mathbf{L}\mathbf{r}_k}.
@@ -140,7 +139,7 @@ Contrary to steepest descent, each direction requires information from the previ
 For CG, the conjugate direction $\mathbf{p}_{k+1}$ is taken to be
 
 \[
-\mathbf{p}_{k+1} = \mathbf{r}_{k+1} + \mathbf{\beta}_{k+1}\mathbf{p}_k.
+\mathbf{p}_{k+1} = \mathbf{r}_{k+1} + \beta_{k+1}\mathbf{p}_k.
 \]
 This is similar to steepest descent but has an additional term depending on the previous direction.
 $\mathbf{p}_{0}$ is initialized to $\mathbf{r}_0$.
@@ -187,7 +186,7 @@ which is more complex but converges faster \manuscriptcite{tatebe1993multigrid}.
 We implemented this method directly to reduce Wasm dependencies and binary footprint. 
 
 Multigrid preconditioners are more complex than the Jacobi preconditioner. After smoothing high-frequency error features
-using a few Jacobi iterations, the remaining low-frequency components are then smoothed using a coarse grid.
+using a few Jacobi iterations, the remaining low-frequency components are then corrected using a coarse grid.
 A system $\mathbf{L}_{l}\mathbf{e}_{l} = \mathbf{r}_{l}$ is setup, with $\mathbf{L}_{l}$ and $\mathbf{r}_{l}$ coarse 
 approximations of $\mathbf{L}$ and $\mathbf{r}$, and $\mathbf{e}_{l}$ an approximation for the error $\mathbf{e} = \mathbf{L^{-1}s - v}$ in $\mathbf{v}$ \manuscriptcite[Ch. 4.6]{leveque2007finite}.
 The subscript $l$ refers to the level, or the number of times this process is repeated recursively.
@@ -233,9 +232,9 @@ L_{ii} = \sum_{j\in N(i)} C_{ij} + a_i,
 where $a_i$ is the shunt, as in Equation \eqref{eq:shunt}.
 
 In the explicit representation, this Laplacian can be pre-computed before the CG algorithm.
-This is straightforward to replace with an implicit representation that computes
+This is straightforward to replace with an implicit representation that computes off-diagonal
 entries on every access from the input conductance values with an additional averaging operation
-per access. 
+per access, while storing only a vector for the diagonal entries.
 
 The level-1 Laplacian can also be made implicit to avoid storage.
 As described, the level-1 Laplacian is:
@@ -249,16 +248,17 @@ The number of non-zero terms in computing each element of $L_1$ depends on the o
 each row and column of $L$ has at most $5$ non-zero entries. For a 9-point bilinear prolongation,
 each row of $P_1^T$ may have 9 non-zero entries. 
 Unlike with the fine matrix, computing each entry of $L_1$ can be costly, resulting in a tradeoff between
-runtime and memory. 
+runtime and memory. We use this approach, but stop at $L_2$, storing it explicitly.
 
 For pre- and post- weighted Jacobi smoothing, we use separate parameters for the number of smoothing
-iterations $\eta$ and weighting parameter $\omega$, since smoothing the level-0 and level-1 implicit
-matrices is more costly than smoothing the explicit coarse laplacians.
+iterations $\eta$ and weighting parameter $\omega$ for the implicit and explicit matrices,
+since smoothing the implicit matrices is more costly than smoothing the explicit coarse laplacians.
 
 Additionally, after observing some grid-artifacts in very-low current regions in solved current maps,
 generally only visible on log plots, we implemented
 a final post-solver Jacobi smoothing sweep to address any remaining small-scale grid artifacts resulting
-from the main algorithm.
+from the main algorithm. This is controlled by a separate parameter and is not applied during CG for
+purposes of runtime.
 
 We additionally implemented a mixed-precision implementation using 64-bit intermediates
 to improve convergence while minimising memory usage. We assessed this mixed-precision mode with our
@@ -302,9 +302,9 @@ For raster landscape feature resistance, we took the feature height as resistanc
 These parameters were arbitrary and chosen to introduce variation into the test resistance map inputted into current calculation.
 In practice, these parameters can be set freely.
 
-For comparison of our low-memory approach with Circuitscape v6.1.0, we used three scenarios from three resistance maps spanning 
+For comparison of our low-memory approach with Circuitscape v6.1.0, we used three scenarios (Brixham dataset) from three resistance maps spanning 
 maps rich in both low- and high-frequency variation. We used a final residual tolerance of $1\times10^{-4}$ for both 64-bit implementations 
-and $1\times10^{-3}$ for our mixed-precision implementation.
+and $1\times10^{-3}$ for our mixed-precision implementation, which is also the default for 32-bit Circuitscape.
 For the three scenarios, parameters for features such as roads and point lights were taken from \manuscriptcite{finch2020modelling}.
 These scenarios are shown in Figure \ref{fig:grid_panel_scenarios}.
 
