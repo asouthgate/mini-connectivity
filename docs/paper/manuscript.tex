@@ -5,14 +5,16 @@ population genetics, and conservation \manuscriptcite{mcrae2008using, mcrae2006i
 including software such as Circuitscape \manuscriptcite{mcrae2016circuitscape}, Omniscape \manuscriptcite{landau2021omniscape}
 and R packages such as \texttt{gdistance} \manuscriptcite{van2017r}.
 Tools employing circuit theory, such as Circuitscape, offer advantages beyond least-cost path methods \manuscriptcite{mcrae2007circuit},
-which generally consider a single, least-cost path. Least-cost methods are available in a range of software and packages across different languages
+which generally consider a single path. Least-cost methods are available in a range of software and packages across different languages
 (e.g. Linkage Mapper \manuscriptcite{mcrae2011linkagemapper}, \texttt{pycda} \manuscriptcite{koehl2024pycda}, ArcGIS \manuscriptcite{esri2026arcgis}).
 At the same time, circuit theory approaches can require large compute resources, such as cloud instances or servers,
 which in turn require technical expertise to operate and maintain. As an example of scale, 
 the Julia implementation of Circuitscape was previously benchmarked 
 using 384 GB of RAM with a 437 million pixel input \manuscriptcite{hall2021circuitscape}.
-In the context of automated analyses, such as in bioinformatics workflows or web applications,
-batch cloud executors are often used (such as Google Cloud Batch) \manuscriptcite{seaman2024cloud}, and cost can scale with resource requirements.
+If connectivity analysis is used in production-grade software, 
+such as in automated workflows or web applications,
+batch cloud executors are often used (such as Google Cloud Batch) \manuscriptcite{seaman2024cloud}.
+In this case, cost can scale with resource requirements.
 
 In modern web applications, 
 a front-end browser application is often paired with a backend server which performs more computationally expensive jobs. 
@@ -51,14 +53,14 @@ We use the methodology introduced by \manuscriptcite{mcrae2006isolation} to desc
 I = CV.
 \end{equation}
 
-Secondly, for a given node (pixel), the conservation equation (Kirchhoff's equation, see \manuscriptcite[Ch. 2]{alexander2007fundamentals}) means that movement in to a pixel is equal to movement out of the pixel. This does treat the modelled species as a conserved quantity and the simplest approach ignores factors such as death. Taking $S_i$ as a source at node $i$ (a point at which the organism emerges, such as a roost), with neighboring pixels $j \in N(i)$:
+Secondly, for a given node (pixel), the conservation equation (Kirchhoff's equation, see \manuscriptcite[Ch. 2]{alexander2007fundamentals}) means that movement into a pixel is equal to movement out of the pixel. This does treat the modelled species as a conserved quantity and the simplest approach ignores factors such as death. Taking $S_i$ as a source at node $i$ (a point at which the organism emerges, such as a roost), with neighboring pixels $j \in N(i)$:
 
 \begin{equation}
 \label{eq:conservation}
-I_i = \sum_{j \in N(i)} C_{ij}V_{ij} - S_i = 0.
+I_i = \sum_{j \in N(i)} C_{ij}\delta V_{ij} - S_i = 0.
 \end{equation}
 
-Given \eqref{eq:ohm} and \eqref{eq:conservation}, only voltage differences, $V_{ij}$, are unknown. Voltage, as a potential, can be assumed to be a scalar quantity for a single node up to some constant, which leads to a system of equations:
+Given \eqref{eq:ohm} and \eqref{eq:conservation}, only voltage differences, $\delta V_{ij}$, are unknown. Voltage, as a potential, can be assumed to be a scalar quantity for a single node up to some constant, which leads to a system of equations:
 
 \[
 \sum_{j \in N(i)} C_{ij}(V_i - V_j) = S_i,
@@ -82,10 +84,10 @@ For a ground (sink) node $j$, zero voltage Dirichlet boundary conditions can be 
 \label{eq:shunt}
 L_{{shunt},ii} = L_{ii} + a_i,
 \end{equation}
-and the modified vector $\mathbf{b}_{shunt}$ has entries
+and the modified vector $\mathbf{s}_{shunt}$ has entries
 
 \[
-b_{{shunt},i} = b_i + a_i \cdot g_i.
+s_{{shunt},i} = s_i + a_i \cdot g_i.
 \]
 
 Notice from the units of each side that $a_i$ is a conductance, $a_i \cdot g_i$ a current, $g_i$ a voltage, and $a_i(g_i-v_i)$ the current through the shunt.
