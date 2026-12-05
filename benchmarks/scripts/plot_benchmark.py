@@ -138,7 +138,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True, help="Path for the plot")
     args = parser.parse_args()
 
-    fig, axes = plt.subplots(2, 2, figsize=(12.8, 12.8), layout="constrained")
+    fig, axes = plt.subplots(2, 2, figsize=(12.8, 9.6), layout="constrained", subplot_kw={"box_aspect": 0.7})
     time_axis, memory_axis, iterations_axis, convergence_axis = axes.flat
     plot_resolution_metrics((time_axis, memory_axis, iterations_axis),
                             load_benchmarks(args.benchmark_csv))
