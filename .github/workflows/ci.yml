@@ -30,8 +30,13 @@ jobs:
         with:
           node-version: 22
 
-      - name: Cargo test
-        run: cargo test
+      - name: Install GDAL development dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgdal-dev pkg-config
+
+      - name: Run Rust and CLI tests
+        run: cargo test --locked --features bin
 
       - name: Build WASM
         run: make build
@@ -41,4 +46,7 @@ jobs:
         run: node tests/resistance_worker.mjs
 
       - name: Build example
-        run: cd example && npm install && npm run build
+        working-directory: example
+        run: |
+          npm ci
+          npm run build
