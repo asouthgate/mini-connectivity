@@ -1,5 +1,6 @@
 use super::ascii::parse_asc;
 use super::{open_raster_dataset, raster_error, read_raster_values, RasterResult};
+use crate::raster::scale::{scale_log1p, scale_quantiles};
 use std::{num::NonZeroUsize, path::Path};
 
 pub fn asc_to_png<P: AsRef<Path>, Q: AsRef<Path>>(asc_path: P, png_path: Q) {
@@ -49,62 +50,11 @@ pub enum PngScale {
 
 pub const DEFAULT_PNG_QUANTILE_CLASSES: NonZeroUsize = NonZeroUsize::new(100).unwrap();
 
-fn scale_quantiles(values: &mut [f64], classes: NonZeroUsize) {
-    let mut sorted: Vec<f64> = values
-        .iter()
-        .copied()
-        .filter(|value| value.is_finite())
-        .collect();
-    if sorted.is_empty() {
-        return;
-    }
-    sorted.sort_unstable_by(f64::total_cmp);
-    let classes = classes.get() as f64;
-    for value in values.iter_mut().filter(|value| value.is_finite()) {
-        if classes == 1.0 || sorted[0] == sorted[sorted.len() - 1] {
-            *value = 0.5;
-        } else {
-            // Use the middle rank of tied cells so equal values get the same colour.
-            let first = sorted.partition_point(|sample| sample < value);
-            let end = sorted.partition_point(|sample| sample <= value);
-            let rank = (first as f64 + (end - 1) as f64) / 2.0;
-            let fraction = rank / (sorted.len() - 1) as f64;
-            let class = (fraction * classes).floor().min(classes - 1.0);
-            *value = class / (classes - 1.0);
-        }
-    }
-}
-
-fn scale_log1p(values: &mut [f64]) -> RasterResult<()> {
-    let mut minimum = f64::INFINITY;
-    let mut maximum = f64::NEG_INFINITY;
-    for value in values.iter_mut() {
-        if value.is_finite() && *value > -1.0 {
-            *value = value.ln_1p();
-            minimum = minimum.min(*value);
-            maximum = maximum.max(*value);
-        } else {
-            *value = f64::NAN;
-        }
-    }
-    if !minimum.is_finite() {
-        return Err(raster_error("log1p requires finite raster values greater than -1").into());
-    }
-    for value in values.iter_mut().filter(|value| value.is_finite()) {
-        *value = if maximum == minimum {
-            0.5
-        } else {
-            (*value - minimum) / (maximum - minimum)
-        };
-    }
-    Ok(())
-}
-
 fn colour_pixel(value: f64) -> image::Rgba<u8> {
     if !value.is_finite() {
         return image::Rgba([0, 0, 0, 0]);
     }
-    // Jet colour scale, as used by the benchmark raster plots.
+    // Approximate the Jet palette with three piecewise-linear channels.
     let channel =
         |centre: f64| ((1.5 - (4.0 * value - centre).abs()).clamp(0.0, 1.0) * 255.0).round() as u8;
     image::Rgba([channel(3.0), channel(2.0), channel(1.0), 255])
