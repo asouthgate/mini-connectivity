@@ -291,6 +291,7 @@ fn execute(run: &TestRun) -> Result<()> {
         None,
         None,
         false,
+        None,
         |_| Ok(()),
     )?;
     Ok(())

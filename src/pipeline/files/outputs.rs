@@ -1,6 +1,6 @@
 use super::{invalid, Result};
 use crate::pipeline::{NodeResult, OutputLayer, PipelineData};
-use crate::raster::io::{write_raster as write_tiff, RasterGrid as Grid};
+use crate::raster::io::{write_raster_with_optional_png, PngScale, RasterGrid as Grid};
 use std::{fs, path::Path};
 
 fn layer_name(name: &str, output: &str) -> String {
@@ -11,7 +11,12 @@ fn layer_name(name: &str, output: &str) -> String {
     }
 }
 
-fn write_maps<'a>(directory: &Path, grid: &Grid, maps: Vec<(String, &'a [f64])>) -> Result<()> {
+fn write_maps(
+    directory: &Path,
+    grid: &Grid,
+    maps: Vec<(String, &[f64])>,
+    png_scale: Option<PngScale>,
+) -> Result<()> {
     let mut names = std::collections::HashSet::new();
     for (name, _) in &maps {
         if !names.insert(name) {
@@ -20,7 +25,7 @@ fn write_maps<'a>(directory: &Path, grid: &Grid, maps: Vec<(String, &'a [f64])>)
     }
     fs::create_dir_all(directory)?;
     for (name, values) in maps {
-        write_tiff(&directory.join(name), grid, values)?;
+        write_raster_with_optional_png(&directory.join(name), grid, values, png_scale)?;
     }
     Ok(())
 }
@@ -30,6 +35,7 @@ pub(super) fn write_node_result(
     grid: &Grid,
     samples: usize,
     result: &NodeResult,
+    png_scale: Option<PngScale>,
 ) -> Result<()> {
     let name = match &result.layer {
         OutputLayer::Resistance => "total_resistance".into(),
@@ -54,5 +60,5 @@ pub(super) fn write_node_result(
             maps.push((filename, values.as_slice()));
         }
     }
-    write_maps(&output_directory, grid, maps)
+    write_maps(&output_directory, grid, maps, png_scale)
 }
