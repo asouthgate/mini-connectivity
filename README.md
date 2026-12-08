@@ -71,7 +71,7 @@ See [Resistance pipeline JSON specification](docs/pipeline-json-spec.md) for an 
 
 See `mini-connectivity resistance --help` for command-line flags.
 
-To run the `mini-connectivity current` solver on that resistance map in low-memory mixed-precision mode:
+To run the `mini-connectivity current` solver on the outputted resistance map in low-memory mixed-precision mode:
 
 ```sh
 ./bin/mini-connectivity current \
@@ -86,7 +86,9 @@ See `mini-connectivity current --help` for command-line flags.
 
 ### Sampling resistance and current
 
-Copy the example pipeline to sample road resistance with a narrow buffer:
+In order to run the full resistance and current pipeline with sampling of parameters, 
+the JSON model must be updated. In this example, we will sample
+road resistance parameters. Firstly, copy the example pipeline.
 
 ```sh
 cp example/horseshoe-bat-model.json sampled-model.json
@@ -120,10 +122,13 @@ In `sampled-model.json`, replace the entire `nodes.road_res` object with:
 }
 ```
 
+In this example, we chain together a distance operation, which computes the distance
+of a pixel from the nearest feature, with a power response function. In the power
+response, we sample the log scale uniformly. 
 Each sample draws a peak road resistance between 10 and 1,000,000, with equal
 probability across powers of ten.
 
-Run five samples with seed 42, calculating current from each resistance map and
+Run five samples, calculating current from each resistance map and
 saving every sample:
 
 ```sh
