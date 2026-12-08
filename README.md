@@ -227,6 +227,7 @@ make test
 - [Example](example/README.md)
 - [Paper](docs/paper/README.md)
 - [Architecture](docs/architecture.md)
+- [Data sources and attribution](docs/data-sources.md)
 - [License](COPYING.md)
 
 ## Cargo features
