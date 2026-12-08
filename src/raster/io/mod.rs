@@ -5,7 +5,7 @@ mod ascii;
 mod png;
 
 pub use ascii::{parse_asc, parse_asc_typed, write_asc, AscGrid};
-pub use png::{asc_to_png, write_raster_png, PngScale, DEFAULT_PNG_QUANTILE_CLASSES};
+pub use png::{asc_to_png, write_raster_png, PngScale};
 
 #[derive(Clone, Debug)]
 pub struct RasterGrid {
@@ -235,15 +235,11 @@ pub fn write_raster_with_optional_png<F: Real + gdal::raster::GdalType>(
     path: &Path,
     grid: &RasterGrid,
     values: &[F],
-    write_png: bool,
+    png_scale: Option<PngScale>,
 ) -> RasterResult<()> {
     write_raster(path, grid, values)?;
-    if write_png {
-        write_raster_png(
-            path,
-            &path.with_extension("png"),
-            PngScale::Quantile(DEFAULT_PNG_QUANTILE_CLASSES),
-        )?;
+    if let Some(scale) = png_scale {
+        write_raster_png(path, &path.with_extension("png"), scale)?;
     }
     Ok(())
 }

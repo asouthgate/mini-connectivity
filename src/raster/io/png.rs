@@ -43,12 +43,11 @@ pub fn asc_to_png<P: AsRef<Path>, Q: AsRef<Path>>(asc_path: P, png_path: Q) {
     eprintln!("wrote {}", png_path.as_ref().display());
 }
 
+#[derive(Clone, Copy)]
 pub enum PngScale {
     Quantile(NonZeroUsize),
     Log1p,
 }
-
-pub const DEFAULT_PNG_QUANTILE_CLASSES: NonZeroUsize = NonZeroUsize::new(100).unwrap();
 
 fn colour_pixel(value: f64) -> image::Rgba<u8> {
     if !value.is_finite() {

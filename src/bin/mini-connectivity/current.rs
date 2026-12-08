@@ -5,7 +5,7 @@ use mini_connectivity::{
         multigrid::MgOptions,
         real::{scalar, Real},
     },
-    raster::io::{read_raster_typed, require_aligned, write_raster_with_optional_png, Raster},
+    raster::io::{read_raster_typed, require_aligned, write_raster_with_optional_png, PngScale, Raster},
     solve::{
         solve_raster_sources_mg_stencil_with_options, solve_raster_sources_mg_with_options,
         AnnotatedOutput, GroundMode, RasterOutput,
@@ -18,7 +18,7 @@ pub(super) struct CurrentArguments {
     pub source_path: PathBuf,
     pub ground_path: PathBuf,
     pub output_path: PathBuf,
-    pub write_png: bool,
+    pub png_scale: Option<PngScale>,
     pub precision: String,
     pub max_iter: usize,
     pub tolerance: f64,
@@ -70,7 +70,7 @@ fn write_current_output<F: Real + GdalType, R: Real>(
         &arguments.output_path,
         &resistance.grid,
         &result.output.current_map,
-        arguments.write_png,
+        arguments.png_scale,
     )?;
     if arguments.verbose {
         eprintln!(

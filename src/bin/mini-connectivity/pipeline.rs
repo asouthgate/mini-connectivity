@@ -1,5 +1,5 @@
 use super::Result;
-use mini_connectivity::pipeline::ExecutionOptions;
+use mini_connectivity::{pipeline::ExecutionOptions, raster::io::PngScale};
 use std::{
     collections::HashMap,
     io::{self, Write},
@@ -12,7 +12,7 @@ pub(super) struct PipelineArguments {
     pub output_directory: PathBuf,
     pub execution_options: ExecutionOptions,
     pub save_samples: bool,
-    pub write_png: bool,
+    pub png_scale: Option<PngScale>,
     pub current_source_path: Option<PathBuf>,
     pub current_ground_path: Option<PathBuf>,
     pub verbose: bool,
@@ -32,7 +32,7 @@ pub(super) fn execute(arguments: PipelineArguments) -> Result<()> {
         arguments.current_source_path.as_deref(),
         arguments.current_ground_path.as_deref(),
         arguments.verbose,
-        arguments.write_png,
+        arguments.png_scale,
         |completed_samples| {
             if arguments.execution_options.samples > 1 {
                 let mut stderr = io::stderr().lock();

@@ -5,6 +5,7 @@ use super::{ExecutionOptions, OutputLayer, PipelineGraph};
 pub use inputs::input_names;
 use inputs::{load_current_inputs, load_inputs, model_grid};
 use outputs::write_node_result;
+use crate::raster::io::PngScale;
 use std::{
     collections::HashMap,
     io,
@@ -38,7 +39,7 @@ pub fn execute_pipeline_from_files(
         current_source_path,
         current_ground_path,
         verbose,
-        false,
+        None,
         report_sample_completion,
     )
 }
@@ -53,7 +54,7 @@ pub fn execute_pipeline_from_files_with_png(
     current_source_path: Option<&Path>,
     current_ground_path: Option<&Path>,
     verbose: bool,
-    write_png: bool,
+    png_scale: Option<PngScale>,
     report_sample_completion: impl FnMut(usize) -> Result<()>,
 ) -> Result<Vec<String>> {
     let graph = PipelineGraph::from_json(pipeline_json).map_err(invalid)?;
@@ -66,7 +67,7 @@ pub fn execute_pipeline_from_files_with_png(
         current_source_path,
         current_ground_path,
         verbose,
-        write_png,
+        png_scale,
         report_sample_completion,
     )
 }
@@ -80,7 +81,7 @@ fn execute_pipeline_graph_from_files(
     current_source_path: Option<&Path>,
     current_ground_path: Option<&Path>,
     verbose: bool,
-    write_png: bool,
+    png_scale: Option<PngScale>,
     mut report_sample_completion: impl FnMut(usize) -> Result<()>,
 ) -> Result<Vec<String>> {
     options.statistics = options.samples > 1;
@@ -102,7 +103,7 @@ fn execute_pipeline_graph_from_files(
         true,
         |result| {
             if result.sample.is_none() || options.samples == 1 || save_samples {
-                write_node_result(output_dir, &loaded.grid, options.samples, &result, write_png)
+                write_node_result(output_dir, &loaded.grid, options.samples, &result, png_scale)
                     .map_err(|error| error.to_string())?;
             }
             let is_final_map = if current_solver.is_some() {

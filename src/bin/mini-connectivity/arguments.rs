@@ -3,9 +3,11 @@ use clap::{error::ErrorKind, value_parser, Arg, ArgAction, ArgMatches, Command};
 use mini_connectivity::{
     linalg::{multigrid::MgOptions, real::Real},
     pipeline::{files::input_names, ExecutionOptions},
-    raster::io::{PngScale, DEFAULT_PNG_QUANTILE_CLASSES},
+    raster::io::PngScale,
 };
 use std::{collections::HashMap, ffi::OsString, fs, num::NonZeroUsize, path::PathBuf};
+
+const DEFAULT_PNG_QUANTILE_CLASSES: NonZeroUsize = NonZeroUsize::new(100).unwrap();
 
 fn file_argument(name: &'static str, help: &'static str) -> Arg {
     Arg::new(name)
@@ -29,6 +31,12 @@ fn png_argument() -> Arg {
         .long("png")
         .action(ArgAction::SetTrue)
         .help("Write a quantile-coloured PNG alongside each output raster")
+}
+
+fn parse_png_flag(matches: &ArgMatches) -> Option<PngScale> {
+    matches
+        .get_flag("png")
+        .then_some(PngScale::Quantile(DEFAULT_PNG_QUANTILE_CLASSES))
 }
 
 fn positive_integer(value: &str) -> Result<usize, String> {
@@ -388,7 +396,7 @@ fn parse_current_arguments(
         source_path: required_path(matches, "source"),
         ground_path: required_path(matches, "ground"),
         output_path: required_path(matches, "output"),
-        write_png: matches.get_flag("png"),
+        png_scale: parse_png_flag(matches),
         precision,
         max_iter: *matches
             .get_one::<usize>("max-iter")
@@ -481,7 +489,7 @@ pub(super) fn parse(arguments: Vec<OsString>) -> Result<SubcommandArguments, cla
             statistics: samples > 1,
         },
         save_samples,
-        write_png: matches.get_flag("png"),
+        png_scale: parse_png_flag(matches),
         current_source_path: None,
         current_ground_path: None,
         verbose: matches.get_flag("verbose"),
