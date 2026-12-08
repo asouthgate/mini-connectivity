@@ -1,7 +1,10 @@
 # mini-connectivity: Low-memory Biological Connectivity Analysis
 
-This software provides an implementation of connectivity analysis suitable for use in a memory-constrained environment (such as a Wasm/browser or high-throughput applications), using a geometric multigrid conjugate gradient solver. This can enable certain kinds of 
-interactive connectivity modelling for biological systems, such as ecological mapping. It can also be used to enable greater parallelism, such as in sampling algorithms.
+This software provides an implementation of connectivity analysis suitable for use in a memory-constrained environment (such as a Wasm/browser or high-throughput applications),
+using a geometric multigrid conjugate gradient solver.
+This can enable certain kinds of  interactive connectivity modelling for biological systems,
+such as ecological mapping.
+It can also be used to enable greater parallelism, such as in sampling algorithms.
 
 ## Quick-Start
 
@@ -11,15 +14,21 @@ To build and use the command-line application:
 make cli
 ```
 
-Use `mini-connectivity resistance` to generate resistance, `mini-connectivity current` to solve an existing
+Use `mini-connectivity resistance` to generate a resistance raster,
+`mini-connectivity current` to solve an existing
 resistance raster, or `mini-connectivity full` to generate resistance and solve current in one run.
 See `mini-connectivity --help` and `mini-connectivity <command> --help` for options.
 
 To run the `mini-connectivity current` solver on the Chudleigh example,
-first prepare the input rasters with `make bench`.
+first prepare the benchmarking example input rasters with `make bench`.
 
 ```sh
 make bench
+```
+
+Then, run:
+
+```sh
 ./bin/mini-connectivity current \
   --resistance example/public/geodata/base_resistance_500.asc \
   --source example/public/geodata/source_500.asc \
@@ -28,9 +37,21 @@ make bench
   --output current.asc
 ```
 
+To visualise the result, the image can be converted to png with quantile mapping using the helper script:
+
+```sh
+python3 benchmarks/scripts/convert_to_png.py current.asc --quantilestretch
+```
+
+Or, using `gdal` with power scaling:
+
+```sh
+gdal_translate -of PNG -ot Byte -scale -exponent 0.2 input.asc current.png
+```
+
 To run a resistance pipeline, see the [the Greater Horseshoe example](example/horseshoe-bat-model.json). 
 We use a simple DAG system to define configurable process pipelines specified via JSON.
-See [Resistance pipeline JSON specification](docs/pipeline-json-spec.md) for details.
+See [Resistance pipeline JSON specification](docs/pipeline-json-spec.md) for an example.
 
 ```sh
 ./bin/mini-connectivity resistance \
