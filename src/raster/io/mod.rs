@@ -5,7 +5,7 @@ mod ascii;
 mod png;
 
 pub use ascii::{parse_asc, parse_asc_typed, write_asc, AscGrid};
-pub use png::{asc_to_png, write_raster_png, PngScale};
+pub use png::{write_raster_png, PngScale};
 
 #[derive(Clone, Debug)]
 pub struct RasterGrid {
