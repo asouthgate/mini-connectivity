@@ -5,7 +5,7 @@ mod ascii;
 mod png;
 
 pub use ascii::{parse_asc, parse_asc_typed, write_asc, AscGrid};
-pub use png::asc_to_png;
+pub use png::{asc_to_png, write_raster_png, PngScale, DEFAULT_PNG_QUANTILE_CLASSES};
 
 #[derive(Clone, Debug)]
 pub struct RasterGrid {
@@ -96,7 +96,7 @@ pub fn read_raster(path: &Path) -> RasterResult<Raster> {
     read_raster_typed::<f64>(path)
 }
 
-pub fn read_raster_typed<F: Real + gdal::raster::GdalType>(path: &Path) -> RasterResult<Raster<F>> {
+fn open_raster_dataset(path: &Path) -> RasterResult<(gdal::Dataset, &'static str)> {
     let driver = format(path)?;
     let dataset = gdal::Dataset::open(path)
         .map_err(|e| raster_error(format!("cannot open raster {}: {e}", path.display())))?;
@@ -114,6 +114,39 @@ pub fn read_raster_typed<F: Real + gdal::raster::GdalType>(path: &Path) -> Raste
         ))
         .into());
     }
+    Ok((dataset, driver))
+}
+
+fn read_raster_values<F: Real + gdal::raster::GdalType>(
+    path: &Path,
+    dataset: &gdal::Dataset,
+    driver: &str,
+) -> RasterResult<Vec<F>> {
+    let (ncols, nrows) = dataset.raster_size();
+    let cell_count = ncols
+        .checked_mul(nrows)
+        .ok_or_else(|| raster_error("raster dimensions overflow"))?;
+    let band = dataset.rasterband(1)?;
+    let nodata = band.no_data_value().map(scalar::<F>);
+    let mut data = if driver == "AAIGrid" {
+        // GDAL may infer Float32 for ASCII grids. Parse the cells directly to
+        // retain the requested precision, using GDAL for the grid metadata.
+        ascii::read_ascii_cells(path, cell_count)?
+    } else {
+        band.read_as::<F>((0, 0), (ncols, nrows), (ncols, nrows), None)?
+            .into_shape_and_vec()
+            .1
+    };
+    for value in &mut data {
+        if !value.is_finite() || nodata == Some(*value) {
+            *value = F::nan();
+        }
+    }
+    Ok(data)
+}
+
+pub fn read_raster_typed<F: Real + gdal::raster::GdalType>(path: &Path) -> RasterResult<Raster<F>> {
+    let (dataset, driver) = open_raster_dataset(path)?;
     let (ncols, nrows) = dataset.raster_size();
     let crs = if dataset.projection().is_empty() {
         None
@@ -131,22 +164,7 @@ pub fn read_raster_typed<F: Real + gdal::raster::GdalType>(path: &Path) -> Raste
     };
     grid.validate()
         .map_err(|e| raster_error(format!("{}: {e}", path.display())))?;
-    let band = dataset.rasterband(1)?;
-    let nodata = band.no_data_value().map(scalar::<F>);
-    let mut data = if driver == "AAIGrid" {
-        // GDAL may infer Float32 for ASCII grids. Parse the cells directly to
-        // retain the requested precision, using GDAL for the grid metadata.
-        ascii::read_ascii_cells(path, ncols * nrows)?
-    } else {
-        band.read_as::<F>((0, 0), (ncols, nrows), (ncols, nrows), None)?
-            .data()
-            .to_vec()
-    };
-    for value in &mut data {
-        if !value.is_finite() || nodata == Some(*value) {
-            *value = F::nan();
-        }
-    }
+    let data = read_raster_values(path, &dataset, driver)?;
     Ok(Raster { grid, data })
 }
 
@@ -209,6 +227,23 @@ pub fn write_raster<F: Real + gdal::raster::GdalType>(
                 &options,
             )?
             .flush_cache()?;
+    }
+    Ok(())
+}
+
+pub fn write_raster_with_optional_png<F: Real + gdal::raster::GdalType>(
+    path: &Path,
+    grid: &RasterGrid,
+    values: &[F],
+    write_png: bool,
+) -> RasterResult<()> {
+    write_raster(path, grid, values)?;
+    if write_png {
+        write_raster_png(
+            path,
+            &path.with_extension("png"),
+            PngScale::Quantile(DEFAULT_PNG_QUANTILE_CLASSES),
+        )?;
     }
     Ok(())
 }

@@ -3,8 +3,9 @@ use clap::{error::ErrorKind, value_parser, Arg, ArgAction, ArgMatches, Command};
 use mini_connectivity::{
     linalg::{multigrid::MgOptions, real::Real},
     pipeline::{files::input_names, ExecutionOptions},
+    raster::io::{PngScale, DEFAULT_PNG_QUANTILE_CLASSES},
 };
-use std::{collections::HashMap, ffi::OsString, fs, path::PathBuf};
+use std::{collections::HashMap, ffi::OsString, fs, num::NonZeroUsize, path::PathBuf};
 
 fn file_argument(name: &'static str, help: &'static str) -> Arg {
     Arg::new(name)
@@ -21,6 +22,13 @@ fn verbose_argument() -> Arg {
         .short('v')
         .action(ArgAction::SetTrue)
         .help("Print execution details to stderr")
+}
+
+fn png_argument() -> Arg {
+    Arg::new("png")
+        .long("png")
+        .action(ArgAction::SetTrue)
+        .help("Write a quantile-coloured PNG alongside each output raster")
 }
 
 fn positive_integer(value: &str) -> Result<usize, String> {
@@ -100,6 +108,7 @@ fn build_pipeline_subcommand(
                 .action(ArgAction::SetTrue)
                 .help("Also export named intermediate raster layers"),
         )
+        .arg(png_argument())
         .arg(verbose_argument())
         .after_help(concat!(
             "Input flags come from the model: --<input-name> FILE. ",
@@ -164,6 +173,7 @@ fn build_current_subcommand() -> Command {
                 .default_value("rust_current.tif")
                 .help("Output current map (.tif, .tiff, or .asc)"),
         )
+        .arg(png_argument())
         .arg(
             Arg::new("precision")
                 .long("precision")
@@ -249,6 +259,28 @@ fn build_current_subcommand() -> Command {
     )
 }
 
+fn build_png_subcommand() -> Command {
+    Command::new("png")
+        .about("Convert an ASCII or GeoTIFF raster to a colour PNG")
+        .arg(file_argument("input", "Input raster (.asc, .tif, or .tiff)").short('i'))
+        .arg(file_argument("output", "Output PNG").short('o'))
+        .arg(
+            Arg::new("quantile")
+                .long("quantile")
+                .value_name("CLASSES")
+                .value_parser(value_parser!(NonZeroUsize))
+                .default_value(DEFAULT_PNG_QUANTILE_CLASSES.to_string())
+                .conflicts_with("log1p")
+                .help("Number of quantile colour classes"),
+        )
+        .arg(
+            Arg::new("log1p")
+                .long("log1p")
+                .action(ArgAction::SetTrue)
+                .help("Scale colours by ln(1 + value) for values greater than -1"),
+        )
+}
+
 fn build_cli(mode: Option<&str>, names: &[String]) -> Result<Command, clap::Error> {
     let resistance_inputs = if mode == Some("resistance") {
         names
@@ -258,7 +290,7 @@ fn build_cli(mode: Option<&str>, names: &[String]) -> Result<Command, clap::Erro
     let full_inputs = if mode == Some("full") { names } else { &[] };
     Ok(Command::new("mini-connectivity")
         .version(env!("CARGO_PKG_VERSION"))
-        .about("Calculate resistance and current maps")
+        .about("Calculate and visualise resistance and current maps")
         .subcommand_required(true)
         .arg_required_else_help(true)
         .subcommand(build_pipeline_subcommand(
@@ -267,6 +299,7 @@ fn build_cli(mode: Option<&str>, names: &[String]) -> Result<Command, clap::Erro
             resistance_inputs,
         )?)
         .subcommand(build_current_subcommand())
+        .subcommand(build_png_subcommand())
         .subcommand(build_pipeline_subcommand("full", true, full_inputs)?))
 }
 
@@ -301,6 +334,23 @@ fn required_path(matches: &ArgMatches, name: &str) -> PathBuf {
             panic!("missing --{name} after parsing; our CLI requires it or defines a default")
         })
         .clone()
+}
+
+fn parse_png_arguments(matches: &ArgMatches) -> SubcommandArguments {
+    let scale = if matches.get_flag("log1p") {
+        PngScale::Log1p
+    } else {
+        PngScale::Quantile(
+            *matches
+                .get_one::<NonZeroUsize>("quantile")
+                .expect("missing --quantile default after parsing"),
+        )
+    };
+    SubcommandArguments::Png {
+        input: required_path(matches, "input"),
+        output: required_path(matches, "output"),
+        scale,
+    }
 }
 
 fn parse_current_arguments(
@@ -338,6 +388,7 @@ fn parse_current_arguments(
         source_path: required_path(matches, "source"),
         ground_path: required_path(matches, "ground"),
         output_path: required_path(matches, "output"),
+        write_png: matches.get_flag("png"),
         precision,
         max_iter: *matches
             .get_one::<usize>("max-iter")
@@ -396,6 +447,9 @@ pub(super) fn parse(arguments: Vec<OsString>) -> Result<SubcommandArguments, cla
             matches, &mut cli,
         )?));
     }
+    if mode == "png" {
+        return Ok(parse_png_arguments(matches));
+    }
     let samples = *matches
         .get_one::<usize>("samples")
         .expect("missing --samples after parsing; our CLI defines a default");
@@ -427,6 +481,7 @@ pub(super) fn parse(arguments: Vec<OsString>) -> Result<SubcommandArguments, cla
             statistics: samples > 1,
         },
         save_samples,
+        write_png: matches.get_flag("png"),
         current_source_path: None,
         current_ground_path: None,
         verbose: matches.get_flag("verbose"),

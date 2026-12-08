@@ -53,9 +53,9 @@ for scenario in point_lights dsm linear_res; do
         --output "$output/rust_current$suffix.asc" >> "$trace" 2>&1
     done
   done
-  python3 benchmarks/scripts/convert_to_png.py "$output/circuitscape_curmap.asc"
+  bin/mini-connectivity png -i "$output/circuitscape_curmap.asc" -o "$output/circuitscape_curmap.png"
   for suffix in '' _mixed; do
-    python3 benchmarks/scripts/convert_to_png.py "$output/rust_current$suffix.asc"
+    bin/mini-connectivity png -i "$output/rust_current$suffix.asc" -o "$output/rust_current$suffix.png"
     python3 benchmarks/scripts/compare_rasters.py --strict-nodata \
       "$output/circuitscape_curmap.asc" "$output/rust_current$suffix.asc"
   done

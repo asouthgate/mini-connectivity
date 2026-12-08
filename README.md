@@ -37,16 +37,17 @@ Then, run:
   --output current.asc
 ```
 
-To visualise the result, the image can be converted to png with quantile mapping using the helper script:
+To visualise a result, convert an ASCII raster or GeoTIFF to PNG. The default
+uses 100 quantile colour classes. Set `--quantile` to choose a different count:
 
 ```sh
-python3 benchmarks/scripts/convert_to_png.py current.asc --quantilestretch
+./bin/mini-connectivity png --quantile 50 -i current.asc -o current.png
 ```
 
-Or, using `gdal` with power scaling:
+For logarithmic scaling, use `--log1p`:
 
 ```sh
-gdal_translate -of PNG -ot Byte -scale -exponent 0.2 input.asc current.png
+./bin/mini-connectivity png --log1p -i current.asc -o current-log.png
 ```
 
 To run a resistance pipeline, see the [the Greater Horseshoe example](example/horseshoe-bat-model.json). 

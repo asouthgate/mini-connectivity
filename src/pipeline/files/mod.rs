@@ -29,6 +29,33 @@ pub fn execute_pipeline_from_files(
     verbose: bool,
     report_sample_completion: impl FnMut(usize) -> Result<()>,
 ) -> Result<Vec<String>> {
+    execute_pipeline_from_files_with_png(
+        pipeline_json,
+        paths,
+        output_dir,
+        options,
+        save_samples,
+        current_source_path,
+        current_ground_path,
+        verbose,
+        false,
+        report_sample_completion,
+    )
+}
+
+/// Execute a file-based pipeline, optionally writing a PNG alongside every raster.
+pub fn execute_pipeline_from_files_with_png(
+    pipeline_json: &str,
+    paths: &HashMap<String, PathBuf>,
+    output_dir: &Path,
+    options: ExecutionOptions,
+    save_samples: bool,
+    current_source_path: Option<&Path>,
+    current_ground_path: Option<&Path>,
+    verbose: bool,
+    write_png: bool,
+    report_sample_completion: impl FnMut(usize) -> Result<()>,
+) -> Result<Vec<String>> {
     let graph = PipelineGraph::from_json(pipeline_json).map_err(invalid)?;
     execute_pipeline_graph_from_files(
         &graph,
@@ -39,6 +66,7 @@ pub fn execute_pipeline_from_files(
         current_source_path,
         current_ground_path,
         verbose,
+        write_png,
         report_sample_completion,
     )
 }
@@ -52,6 +80,7 @@ fn execute_pipeline_graph_from_files(
     current_source_path: Option<&Path>,
     current_ground_path: Option<&Path>,
     verbose: bool,
+    write_png: bool,
     mut report_sample_completion: impl FnMut(usize) -> Result<()>,
 ) -> Result<Vec<String>> {
     options.statistics = options.samples > 1;
@@ -73,7 +102,7 @@ fn execute_pipeline_graph_from_files(
         true,
         |result| {
             if result.sample.is_none() || options.samples == 1 || save_samples {
-                write_node_result(output_dir, &loaded.grid, options.samples, &result)
+                write_node_result(output_dir, &loaded.grid, options.samples, &result, write_png)
                     .map_err(|error| error.to_string())?;
             }
             let is_final_map = if current_solver.is_some() {
