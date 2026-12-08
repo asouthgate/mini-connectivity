@@ -30,7 +30,7 @@ Then, run:
 
 ```sh
 ./bin/mini-connectivity current \
-  --resistance example/public/geodata/base_resistance_500.asc \
+  --resistance benchmarks/results/chudleigh/resistance_500.asc \
   --source example/public/geodata/source_500.asc \
   --ground example/public/geodata/ground_500.asc \
   --precision mixed \
