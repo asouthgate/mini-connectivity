@@ -2,7 +2,9 @@
   "name": "mini-connectivity",
   "type": "module",
   "version": "0.3.0",
+  "license": "GPL-3.0-or-later",
   "files": [
+    "COPYING.md",
     "mini-connectivity_bg.wasm",
     "mini-connectivity.js",
     "mini-connectivity.d.ts",
