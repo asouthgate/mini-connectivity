@@ -18,6 +18,9 @@ julia --startup-file=no -e 'using Pkg; Pkg.add(Pkg.PackageSpec(name="Circuitscap
 ## Scenarios
 
 Scenarios are described in `docs/paper`. There are three scenarios derived from real data. 
+See [data sources and attribution](../docs/data-sources.md) for the bundled
+inputs used by the benchmarks.
+
 Using these scenarios requires building. Run:
 
 ```sh
