@@ -22,6 +22,8 @@ cli:
 	mkdir -p bin
 	cp target/release/mini-connectivity bin/mini-connectivity
 
+# Let make serve prepare the Chudleigh data without building the CLI
+# or preparing the Brixham scenarios.
 bench-inputs: $(BENCH_INPUT_ARCHIVES:.gz=)
 	cargo run --release --features bin --example prepare-chudleigh
 

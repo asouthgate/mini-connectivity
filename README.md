@@ -1,7 +1,10 @@
 # mini-connectivity: Low-memory Biological Connectivity Analysis
 
-This software provides an implementation of connectivity analysis suitable for use in a memory-constrained environment (such as a Wasm/browser or high-throughput applications), using a geometric multigrid conjugate gradient solver. This can enable certain kinds of 
-interactive connectivity modelling for biological systems, such as ecological mapping. It can also be used to enable greater parallelism, such as in sampling algorithms.
+This software provides an implementation of connectivity analysis suitable for use in a memory-constrained environment (such as a Wasm/browser or high-throughput applications),
+using a geometric multigrid conjugate gradient solver.
+This can enable certain kinds of  interactive connectivity modelling for biological systems,
+such as ecological mapping.
+It can also be used to enable greater parallelism, such as in sampling algorithms.
 
 ## Quick-Start
 
@@ -11,11 +14,19 @@ To build and use the command-line application:
 make cli
 ```
 
-Use `mini-connectivity resistance` to generate resistance, `mini-connectivity current` to solve an existing
+Use `mini-connectivity resistance` to generate a resistance raster,
+`mini-connectivity current` to solve an existing
 resistance raster, or `mini-connectivity full` to generate resistance and solve current in one run.
 See `mini-connectivity --help` and `mini-connectivity <command> --help` for options.
 
-To run the `mini-connectivity current` solver on example datasets, run
+To run the `mini-connectivity current` solver on the Chudleigh example,
+first prepare the benchmarking example input rasters with `make bench`.
+
+```sh
+make bench
+```
+
+Then, run:
 
 ```sh
 ./bin/mini-connectivity current \
@@ -26,9 +37,21 @@ To run the `mini-connectivity current` solver on example datasets, run
   --output current.asc
 ```
 
+To visualise the result, the image can be converted to png with quantile mapping using the helper script:
+
+```sh
+python3 benchmarks/scripts/convert_to_png.py current.asc --quantilestretch
+```
+
+Or, using `gdal` with power scaling:
+
+```sh
+gdal_translate -of PNG -ot Byte -scale -exponent 0.2 input.asc current.png
+```
+
 To run a resistance pipeline, see the [the Greater Horseshoe example](example/horseshoe-bat-model.json). 
 We use a simple DAG system to define configurable process pipelines specified via JSON.
-See [Resistance pipeline JSON specification](docs/pipeline-json-spec.md) for details.
+See [Resistance pipeline JSON specification](docs/pipeline-json-spec.md) for an example.
 
 ```sh
 ./bin/mini-connectivity resistance \
@@ -48,7 +71,7 @@ See [Resistance pipeline JSON specification](docs/pipeline-json-spec.md) for det
 
 See `mini-connectivity resistance --help` for command-line flags.
 
-To run the `mini-connectivity current` solver on that resistance map in low-memory mixed-precision mode:
+To run the `mini-connectivity current` solver on the outputted resistance map in low-memory mixed-precision mode:
 
 ```sh
 ./bin/mini-connectivity current \
@@ -63,7 +86,9 @@ See `mini-connectivity current --help` for command-line flags.
 
 ### Sampling resistance and current
 
-Copy the example pipeline to sample road resistance with a narrow buffer:
+In order to run the full resistance and current pipeline with sampling of parameters, 
+the JSON model must be updated. In this example, we will sample
+road resistance parameters. Firstly, copy the example pipeline.
 
 ```sh
 cp example/horseshoe-bat-model.json sampled-model.json
@@ -97,10 +122,13 @@ In `sampled-model.json`, replace the entire `nodes.road_res` object with:
 }
 ```
 
+In this example, we chain together a distance operation, which computes the distance
+of a pixel from the nearest feature, with a power response function. In the power
+response, we sample the log scale uniformly. 
 Each sample draws a peak road resistance between 10 and 1,000,000, with equal
 probability across powers of ten.
 
-Run five samples with seed 42, calculating current from each resistance map and
+Run five samples, calculating current from each resistance map and
 saving every sample:
 
 ```sh

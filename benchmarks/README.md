@@ -62,7 +62,7 @@ Navigate to the relevant tabs, run the benchmarks, download the csv file, and th
 From the repository root, generate the three residual traces:
 
 ```sh
-make bench-inputs
+make bench
 cargo build --release --features developer --bin mini-connectivity-profile
 mkdir -p benchmarks/results
 target/release/mini-connectivity-profile \
@@ -99,7 +99,7 @@ Pass aligned ASC or GeoTIFF files with `--resistance`, `--source`, and `--ground
 Some instrumentation code has been developed. To make use of this for memory profiling, run:
 
 ```sh
-make bench-inputs
+make bench
 mkdir -p benchmarks/results
 cargo run --profile release-prof --features developer --bin mini-connectivity-profile -- \
   --resistance benchmarks/results/chudleigh/resistance_500.asc \
