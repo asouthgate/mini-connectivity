@@ -15,9 +15,11 @@ Use `mini-connectivity resistance` to generate resistance, `mini-connectivity cu
 resistance raster, or `mini-connectivity full` to generate resistance and solve current in one run.
 See `mini-connectivity --help` and `mini-connectivity <command> --help` for options.
 
-To run the `mini-connectivity current` solver on example datasets, run
+To run the `mini-connectivity current` solver on the Chudleigh example,
+first prepare the input rasters with `make bench`.
 
 ```sh
+make bench
 ./bin/mini-connectivity current \
   --resistance example/public/geodata/base_resistance_500.asc \
   --source example/public/geodata/source_500.asc \

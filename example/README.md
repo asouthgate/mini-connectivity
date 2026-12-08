@@ -7,11 +7,13 @@ production application.
 
 ## Build and run
 
-From the project directory, run
+Run these commands from the repository root. The first command prepares the
+example data.
 
 ```sh
+make bench
 make build
 cd example
 npm ci
-npm run dev
+WASM_THREADS=1 npm run dev
 ```
