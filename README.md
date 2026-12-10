@@ -205,6 +205,34 @@ the prepared scenario rasters), run:
 make bench
 ```
 
+### Run the CLI with Docker
+
+With Docker installed, build the image from the repository root:
+
+```sh
+docker build -f docker/Dockerfile -t mini-connectivity .
+docker run --rm mini-connectivity --help
+```
+
+```sh
+docker run --rm --volume "$PWD:$PWD" --workdir "$PWD" mini-connectivity png \
+  --input example/public/geodata/base_resistance_500.asc \
+  --output base_resistance_500.png
+```
+
+### Build Wasm with Docker
+
+From the repository root, build the Wasm builder image and mount the checkout:
+
+```sh
+docker build -f docker/Dockerfile.wasm -t mini-connectivity-wasm-builder .
+docker run --rm --user "$(id -u):$(id -g)" \
+  -v "$PWD:/workspace" mini-connectivity-wasm-builder
+```
+
+The container runs `make build` and writes the generated files to `pkg/` and
+`lib/` in the checkout.
+
 ## Example frontend
 
 ```

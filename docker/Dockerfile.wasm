@@ -1,0 +1,15 @@
+FROM rust:1.96-bookworm
+
+ARG WASM_NIGHTLY=nightly-2025-11-15
+RUN rustup target add wasm32-unknown-unknown \
+    && rustup toolchain install "${WASM_NIGHTLY}" --profile minimal \
+        --component rust-src --target wasm32-unknown-unknown
+RUN cargo install --locked wasm-pack --version 0.13.1
+
+ENV WASM_NIGHTLY=${WASM_NIGHTLY} \
+    HOME=/tmp \
+    CARGO_HOME=/tmp/wasm-cargo \
+    CARGO_TARGET_DIR=/tmp/wasm-target
+
+WORKDIR /workspace
+CMD ["make", "build"]
