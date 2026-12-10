@@ -179,7 +179,7 @@ The second run avoids storing individual maps on disk, accumulating pipeline res
 
 - CLI and library: [Rust](https://rustup.rs)
 - CLI GIS input/output: GDAL development libraries and `pkg-config` (e.g. `sudo apt install libgdal-dev pkg-config` on Debian/Ubuntu).
-- Wasm integration: [wasm-pack](https://rustwasm.github.io/wasm-pack/installer/) and the nightly Rust toolchain pinned in the Makefile, with `rust-src` and the `wasm32-unknown-unknown` target. Use `make build WASM_THREADS=0` for a single-threaded Wasm build.
+- Wasm integration: [wasm-pack](https://rustwasm.github.io/wasm-pack/installer/) and the nightly Rust toolchain pinned in the Makefile, with `rust-src` and the `wasm32-unknown-unknown` target. `make build` generates both single-threaded and threaded Wasm artifacts.
 - Browser example: [Node.js](https://nodejs.org)
 
 ## Build

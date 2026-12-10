@@ -1,10 +1,10 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const wasmThreadHeaders = process.env.WASM_THREADS === '1' ? {
+const wasmThreadHeaders = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Embedder-Policy': 'require-corp',
-} : undefined;
+};
 
 export default defineConfig({
   plugins: [react()],

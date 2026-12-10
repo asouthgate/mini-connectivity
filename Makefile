@@ -1,21 +1,22 @@
 .PHONY: build cli bench bench-inputs test serve clean
 
 WASM_NIGHTLY ?= nightly-2025-11-15
-export WASM_THREADS ?= 1
 BENCH_INPUT_ARCHIVES := $(wildcard example/public/geodata/*_2000.*.gz)
 
 build:
-ifeq ($(WASM_THREADS),1)
+	wasm-pack build --target web --out-dir pkg/single --out-name mini-connectivity-single
 	RUSTFLAGS="-C target-feature=+atomics,+bulk-memory -C link-arg=--shared-memory -C link-arg=--import-memory -C link-arg=--max-memory=2147483648 -C link-arg=--export=__wasm_init_tls -C link-arg=--export=__tls_size -C link-arg=--export=__tls_align -C link-arg=--export=__tls_base" \
-		rustup run $(WASM_NIGHTLY) wasm-pack build --target web --out-name mini-connectivity -- --features wasm-threads -Z build-std=panic_abort,std
-else
-	wasm-pack build --target web --out-name mini-connectivity
-endif
-	cp pkg/mini-connectivity.js lib/
-	cp pkg/mini-connectivity_bg.wasm lib/
-	cp pkg/mini-connectivity.d.ts lib/
-	cp pkg/mini-connectivity_bg.wasm.d.ts lib/
-	@grep -q 'export function get_memory' lib/mini-connectivity.js || cat lib/patch.js >> lib/mini-connectivity.js
+		rustup run $(WASM_NIGHTLY) wasm-pack build --target web --out-dir pkg/threaded --out-name mini-connectivity-threaded -- --features wasm-threads -Z build-std=panic_abort,std
+	@set -e; for variant in single threaded; do \
+		for suffix in .js _bg.wasm .d.ts _bg.wasm.d.ts; do \
+			cp "pkg/$$variant/mini-connectivity-$$variant$$suffix" lib/; \
+		done; \
+		bindings="lib/mini-connectivity-$$variant.js"; \
+		grep -q 'export function get_memory' "$$bindings" || cat lib/patch.js >> "$$bindings"; \
+	done
+	@set -e; for suffix in .js _bg.wasm .d.ts _bg.wasm.d.ts; do \
+		cp "lib/mini-connectivity-threaded$$suffix" "lib/mini-connectivity$$suffix"; \
+	done
 
 cli:
 	cargo build --release --features bin --bins
@@ -45,3 +46,5 @@ serve: build bench-inputs
 
 clean:
 	rm -rf pkg lib/mini-connectivity.js lib/mini-connectivity_bg.wasm lib/mini-connectivity.d.ts lib/mini-connectivity_bg.wasm.d.ts
+	rm -f lib/mini-connectivity-single.js lib/mini-connectivity-single_bg.wasm lib/mini-connectivity-single.d.ts lib/mini-connectivity-single_bg.wasm.d.ts
+	rm -f lib/mini-connectivity-threaded.js lib/mini-connectivity-threaded_bg.wasm lib/mini-connectivity-threaded.d.ts lib/mini-connectivity-threaded_bg.wasm.d.ts
