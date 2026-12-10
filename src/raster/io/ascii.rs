@@ -115,7 +115,12 @@ pub(super) fn read_ascii_cells<F: Real>(
         }
     }
     if values.len() != expected_cells {
-        return Err(raster_error(format!("{}: incomplete raster data", path.display())).into());
+        return Err(raster_error(format!(
+            "{}: expected {expected_cells} raster cells, found {}",
+            path.display(),
+            values.len()
+        ))
+        .into());
     }
     Ok(values)
 }

@@ -1,8 +1,19 @@
 use crate::current::linalg::{operator::StencilOperator, real::Real};
+use std::any::TypeId;
 
-pub(crate) fn residual_error(relative: f64, tol: f64) -> Option<String> {
-    if relative.is_finite() && relative <= tol { return None; }
-    Some(format!("solve did not meet tolerance: true relative residual {relative:.6e}, requested {tol:.6e}. Use f64 or mixed precision instead of pure f32; for f64/mixed, increase --max-iter or relax --tol."))
+pub(crate) fn residual_error<F: Real>(relative: f64, tol: F) -> Option<String> {
+    let tolerance = tol.to_f64().unwrap();
+    if relative.is_finite() && relative <= tolerance {
+        return None;
+    }
+    let advice = if TypeId::of::<F>() == TypeId::of::<f32>() {
+        "Use f64 or mixed precision, increase the iteration limit, or relax the tolerance."
+    } else {
+        "Try increasing the iteration limit or relaxing the tolerance."
+    };
+    Some(format!(
+        "solve did not meet tolerance: true relative residual {relative:.6e}, requested {tolerance:.6e}. {advice}"
+    ))
 }
 
 pub(super) fn final_residual_error<F: Real>(op: &dyn crate::current::linalg::operator::Operator<F>, b: &[F], x: &[F], tol: F) -> Option<String> {
@@ -16,7 +27,7 @@ pub(super) fn final_residual_error<F: Real>(op: &dyn crate::current::linalg::ope
         norm += b * b;
     }
     let relative = if norm == 0.0 { residual.sqrt() } else { (residual / norm).sqrt() };
-    residual_error(relative, tol.to_f64().unwrap())
+    residual_error(relative, tol)
 }
 
 pub(super) fn final_stencil_residual_error<F: Real>(op: &StencilOperator<'_, F>, b: &[F], x: &[F], tol: F) -> Option<String> {
@@ -28,5 +39,5 @@ pub(super) fn final_stencil_residual_error<F: Real>(op: &StencilOperator<'_, F>,
         norm += b * b;
     }
     let relative = if norm == 0.0 { residual.sqrt() } else { (residual / norm).sqrt() };
-    residual_error(relative, tol.to_f64().unwrap())
+    residual_error(relative, tol)
 }

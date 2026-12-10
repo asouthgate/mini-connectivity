@@ -36,13 +36,20 @@ fn read_inputs<F: Real + GdalType>(
     let ground = read_raster_typed::<F>(&arguments.ground_path)?;
     require_aligned(&resistance.grid, &source.grid, &arguments.source_path)?;
     require_aligned(&resistance.grid, &ground.grid, &arguments.ground_path)?;
-    for (name, raster) in [("sources", &source), ("grounds", &ground)] {
+    for (name, path, raster) in [
+        ("source", &arguments.source_path, &source),
+        ("ground", &arguments.ground_path, &ground),
+    ] {
         if !raster
             .data
             .iter()
             .any(|value| value.is_finite() && *value > F::zero())
         {
-            return Err(io::Error::new(io::ErrorKind::InvalidInput, format!("no {name}")).into());
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                format!("{name} raster {} must contain at least one finite positive cell", path.display()),
+            )
+            .into());
         }
     }
     Ok((resistance, source, ground))
@@ -59,12 +66,27 @@ fn write_current_output<F: Real + GdalType, R: Real>(
     result
         .output
         .mask_invalid_current(&resistance.data, scalar::<R>(-9999.0))?;
+    if !resistance
+        .data
+        .iter()
+        .any(|value| value.is_finite() && *value > R::zero())
+    {
+        eprintln!(
+            "warning: resistance raster {} has no finite positive cells. The current map contains only NoData.",
+            arguments.resistance_path.display()
+        );
+    }
     if let Some(parent) = arguments
         .output_path
         .parent()
         .filter(|path| !path.as_os_str().is_empty())
     {
-        fs::create_dir_all(parent)?;
+        fs::create_dir_all(parent).map_err(|error| {
+            io::Error::new(
+                error.kind(),
+                format!("could not create output directory {}: {error}", parent.display()),
+            )
+        })?;
     }
     write_raster_with_optional_png(
         &arguments.output_path,

@@ -1,7 +1,7 @@
 use super::{invalid, Result};
 use crate::pipeline::{NodeResult, OutputLayer, PipelineData};
 use crate::raster::io::{write_raster_with_optional_png, PngScale, RasterGrid as Grid};
-use std::{fs, path::Path};
+use std::{fs, io, path::Path};
 
 fn layer_name(name: &str, output: &str) -> String {
     if output == "data" {
@@ -23,7 +23,12 @@ fn write_maps(
             return Err(invalid(format!("duplicate output filename: {name}")).into());
         }
     }
-    fs::create_dir_all(directory)?;
+    fs::create_dir_all(directory).map_err(|error| {
+        io::Error::new(
+            error.kind(),
+            format!("could not create output directory {}: {error}", directory.display()),
+        )
+    })?;
     for (name, values) in maps {
         write_raster_with_optional_png(&directory.join(name), grid, values, png_scale)?;
     }

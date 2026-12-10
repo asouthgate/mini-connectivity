@@ -27,6 +27,34 @@ impl Drop for TestDir {
 }
 
 #[test]
+fn png_rejects_the_input_as_output_and_can_replace_an_existing_png() {
+    let dir = TestDir::new();
+    let input = dir.0.join("input.asc");
+    let raster = b"ncols 2\nnrows 2\nxllcorner 0\nyllcorner 0\ncellsize 1\nNODATA_value -9999\n1 2\n3 4\n";
+    fs::write(&input, raster).unwrap();
+    let convert = |output: &std::path::Path| {
+        Command::new(env!("CARGO_BIN_EXE_mini-connectivity"))
+            .args(["png", "-i"])
+            .arg(&input)
+            .arg("-o")
+            .arg(output)
+            .output()
+            .unwrap()
+    };
+
+    let rejected = convert(&input);
+    assert!(!rejected.status.success());
+    assert!(String::from_utf8_lossy(&rejected.stderr).contains("refers to the input raster"));
+    assert_eq!(fs::read(&input).unwrap(), raster);
+
+    let output = dir.0.join("output.png");
+    fs::write(&output, b"existing output").unwrap();
+    let replaced = convert(&output);
+    assert!(replaced.status.success(), "{}", String::from_utf8_lossy(&replaced.stderr));
+    assert!(fs::read(&output).unwrap().starts_with(b"\x89PNG\r\n\x1a\n"));
+}
+
+#[test]
 fn resistance_output_flows_directly_into_all_current_solver_modes() {
     let dir = TestDir::new();
     let grid = RasterGrid {
