@@ -8,6 +8,9 @@ import { Worker as ThreadWorker } from 'node:worker_threads';
 const loader = `export async function load(url, context, nextLoad) {
   if (url.endsWith('.wasm?url')) return { format: 'module', shortCircuit: true,
     source: 'export default ' + JSON.stringify(url.slice(0, -4)) };
+  if (url.endsWith('/worker-factory.js')) return { format: 'module', shortCircuit: true,
+    source: 'export const createPipelineWorker = () => new Worker(new URL("./worker.js", import.meta.url));'
+      + 'export const createThreadedWorker = () => new Worker(new URL("./worker-threaded.js", import.meta.url));' };
   return nextLoad(url, context);
 }`;
 const loaderUrl = 'data:text/javascript,' + encodeURIComponent(loader);
