@@ -15,7 +15,7 @@ make bench
 make build
 cd example
 npm ci
-WASM_THREADS=1 npm run dev
+npm run dev
 ```
 
 See [data sources and attribution](../docs/data-sources.md) for the bundled inputs.

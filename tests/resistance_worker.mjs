@@ -329,19 +329,20 @@ test('sampled browser runs return resistance and current statistics without reta
   assert.deepEqual([...result.resistance.mean], [1, Math.fround(14 / 3), 28]);
   assert.deepEqual([...result.resistance.variance], [0, Math.fround(28 / 3), 1008]);
   assert.ok(!Object.hasOwn(result.layers, "resistance"));
-  const wasm = await import('../lib/mini-connectivity.js');
   const runWithThreads = threads => runResistancePipelineBrowserAsync(
     JSON.stringify(definition), { data }, { nrows: 1, ncols: 3, cellsize: 1 }, { ...options, threads },
   );
-  if (typeof wasm.initialize_pipeline_threads === 'function') {
+  await assert.rejects(runWithThreads(2), /Wasm threads require cross-origin isolation/);
+  globalThis.crossOriginIsolated = true;
+  try {
     await assert.rejects(runResistancePipelineBrowserAsync(
       '{', { data }, { nrows: 1, ncols: 3, cellsize: 1 }, { ...options, threads: 2 },
     ), /Invalid model JSON/);
     for (const threadCount of [2, 4, 2]) {
       assert.deepEqual(await runWithThreads(threadCount), result);
     }
-  } else {
-    await assert.rejects(runWithThreads(2), /Wasm thread support requires/);
+  } finally {
+    delete globalThis.crossOriginIsolated;
   }
   await assert.rejects(runWithThreads(0), /threads must be a positive/);
   const currents = [];
