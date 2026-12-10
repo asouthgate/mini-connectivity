@@ -99,7 +99,7 @@ pub fn read_raster(path: &Path) -> RasterResult<Raster> {
 fn open_raster_dataset(path: &Path) -> RasterResult<(gdal::Dataset, &'static str)> {
     let driver = format(path)?;
     let dataset = gdal::Dataset::open(path)
-        .map_err(|e| raster_error(format!("cannot open raster {}: {e}", path.display())))?;
+        .map_err(|_| raster_error(format!("could not read raster {}", path.display())))?;
     if dataset.driver().short_name() != driver {
         return Err(raster_error(format!(
             "{}: file contents do not match its raster extension",

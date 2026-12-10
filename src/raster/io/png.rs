@@ -18,8 +18,30 @@ fn colour_pixel(value: f64) -> image::Rgba<u8> {
     image::Rgba([channel(3.0), channel(2.0), channel(1.0), 255])
 }
 
+fn refer_to_same_file(input: &Path, output: &Path) -> bool {
+    if let (Ok(input_path), Ok(output_path)) = (input.canonicalize(), output.canonicalize()) {
+        if input_path == output_path {
+            return true;
+        }
+    }
+    #[cfg(unix)]
+    if let (Ok(input_file), Ok(output_file)) = (input.metadata(), output.metadata()) {
+        use std::os::unix::fs::MetadataExt;
+        return input_file.dev() == output_file.dev() && input_file.ino() == output_file.ino();
+    }
+    false
+}
+
 pub fn write_raster_png(input: &Path, output: &Path, scale: PngScale) -> RasterResult<()> {
     let (dataset, driver) = open_raster_dataset(input)?;
+    if refer_to_same_file(input, output) {
+        return Err(raster_error(format!(
+            "PNG output {} refers to the input raster {}. Choose a different output file.",
+            output.display(),
+            input.display()
+        ))
+        .into());
+    }
     let (width, height) = dataset.raster_size();
     let width = u32::try_from(width)?;
     let height = u32::try_from(height)?;

@@ -49,6 +49,12 @@ fn positive_integer(value: &str) -> Result<usize, String> {
     Ok(number)
 }
 
+fn parse_quantile_classes(value: &str) -> Result<NonZeroUsize, String> {
+    value
+        .parse()
+        .map_err(|_| "must be a positive integer".into())
+}
+
 fn positive_float(value: &str) -> Result<f64, String> {
     let number = value
         .parse::<f64>()
@@ -276,7 +282,7 @@ fn build_png_subcommand() -> Command {
             Arg::new("quantile")
                 .long("quantile")
                 .value_name("CLASSES")
-                .value_parser(value_parser!(NonZeroUsize))
+                .value_parser(parse_quantile_classes)
                 .default_value(DEFAULT_PNG_QUANTILE_CLASSES.to_string())
                 .conflicts_with("log1p")
                 .help("Number of quantile colour classes"),
