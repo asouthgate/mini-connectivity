@@ -17,6 +17,7 @@ INPUTS = Path(__file__).resolve().parent.parent / "scenarios"
 
 
 def load(path):
+    """Read a masked float64 raster."""
     if not path.is_file():
         raise ValueError(f"Missing {path}; run make bench first")
     with rasterio.Env(AAIGRID_DATATYPE="Float64"), rasterio.open(path) as src:
@@ -24,6 +25,7 @@ def load(path):
 
 
 def positive(data):
+    """Identify unmasked, finite cells greater than zero."""
     return ~np.ma.getmaskarray(data) & np.isfinite(data.data) & (data.data > 0)
 
 
@@ -33,6 +35,7 @@ def connected_regions(mask):
     parents = [0]
 
     def root(label):
+        """Find the representative label for a region and shorten the parent chain."""
         while parents[label] != label:
             parents[label] = parents[parents[label]]
             label = parents[label]
@@ -85,6 +88,7 @@ def region_contrast(raw, valid):
 
 
 def metrics(resistance, source, ground):
+    """Summarize resistance contrast, source and ground coverage, and region conductance."""
     if resistance.shape != source.shape or resistance.shape != ground.shape:
         raise ValueError("Raster dimensions must match")
     valid = positive(resistance)
@@ -115,6 +119,7 @@ def metrics(resistance, source, ground):
 
 
 def main():
+    """Print the metrics table for the prepared benchmark scenarios."""
     rows = []
     for scenario in SCENARIOS:
         directory = INPUTS / scenario

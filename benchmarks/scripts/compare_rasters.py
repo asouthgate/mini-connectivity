@@ -17,11 +17,13 @@ from scipy import stats
 
 
 def read_current(path):
+    """Read the first raster band as float64 with NoData and nonfinite values masked."""
     with rasterio.Env(AAIGRID_DATATYPE="Float64"), rasterio.open(path) as raster:
         return np.ma.masked_invalid(raster.read(1, masked=True).astype(np.float64))
 
 
 def rescale_current(current):
+    """Scale valid current values to the interval from zero to one."""
     if current.count() == 0 or current.min() == current.max():
         raise ValueError("Rescaling requires at least two distinct current values")
     minimum = current.min()
@@ -29,7 +31,7 @@ def rescale_current(current):
 
 
 def main():
-
+    """Read two current maps and report differences over their shared valid cells."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference")
     parser.add_argument("comparison")

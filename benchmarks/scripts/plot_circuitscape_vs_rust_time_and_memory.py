@@ -20,6 +20,7 @@ MARKER = re.compile(r"^scenario=(\S+) run=\d+[ \t]*$", re.MULTILINE)
 
 
 def elapsed_seconds(value):
+    """Convert an hours:minutes:seconds or minutes:seconds string to seconds."""
     parts = value.split(":")
     if len(parts) not in (2, 3):
         raise ValueError(f"invalid elapsed time: {value}")
@@ -32,6 +33,7 @@ def elapsed_seconds(value):
 
 
 def parse_trace(path):
+    """Read successful runs as elapsed seconds and peak resident memory in MiB by scenario."""
     parts = MARKER.split(Path(path).read_text())
     records = defaultdict(list)
     for scenario, block in zip(parts[1::2], parts[2::2]):
@@ -44,6 +46,7 @@ def parse_trace(path):
 
 
 def plot_comparison(mixed, rust, cs, output):
+    """Save the runtime and peak memory comparison across scenarios."""
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.1), sharex=True, subplot_kw={"box_aspect": 0.7})
     scenarios = [scenario for scenario in LABELS
                  if scenario in mixed or scenario in rust or scenario in cs]
@@ -76,6 +79,7 @@ def plot_comparison(mixed, rust, cs, output):
 
 
 def main():
+    """Read the three timing logs and save their comparison figure."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mixed_trace")
     parser.add_argument("rust_trace")

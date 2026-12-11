@@ -13,6 +13,7 @@ import rasterio
 
 
 def read_map(path, reference=None):
+    """Read a current raster and check alignment if a reference grid is supplied."""
     with rasterio.Env(AAIGRID_DATATYPE="Float64"), rasterio.open(path) as src:
         grid = (src.shape, src.transform, src.crs)
         if reference is not None and grid != reference:
@@ -32,12 +33,14 @@ def quantile_scale(reference):
                    if valid.size > 1 else np.array([50.0]))
 
     def transform(values):
+        """Map current values to reference percentiles and mask invalid results."""
         return np.ma.masked_invalid(np.interp(values, unique, percentiles))
 
     return transform
 
 
 def prepare_data(directory):
+    """Select representative percentile maps and compute per-pixel statistics across samples."""
     if not (directory / "current_variance.tif").is_file():
         raise ValueError(f"Native sampling results are incomplete: {directory}")
     samples = []
@@ -91,6 +94,7 @@ def prepare_data(directory):
 
 
 def main():
+    """Read a sampling directory and write the plotting cache."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--output", type=Path, help="Defaults to DIRECTORY/plot_data.npz")

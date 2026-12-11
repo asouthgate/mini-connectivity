@@ -18,6 +18,7 @@ import numpy as np
 
 
 def main():
+    """Read cached percentile maps and variation data and save the sensitivity figure."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, required=True,
                         help="Processed plot_data.npz from postprocess_light_samples.py")
