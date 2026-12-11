@@ -1,6 +1,6 @@
 [package]
 name = "mini-connectivity"
-version = "0.3.4"
+version = "0.3.5"
 edition = "2021"
 description = "Low-memory Biological Connectivity Analysis"
 license-file = "COPYING.md"
