@@ -1,5 +1,9 @@
-#!/usr/bin/env python3
-"""Process sampled current maps into per-run percentiles and ensemble plotting arrays."""
+"""Prepare the plotting cache for current sensitivity to light resistance.
+
+Rank current within each sampled map and compute per-pixel percentile
+statistics across the samples. Save those statistics and three representative
+percentile maps to plot_data.npz by default.
+"""
 
 import argparse
 from pathlib import Path

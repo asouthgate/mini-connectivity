@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Report resistance, spatial contrast, and source/ground coverage metrics."""
+"""Report resistance and coverage metrics for the prepared benchmark scenarios.
+
+Print resistance range and spatial contrast, source and ground coverage,
+and the ratio of internal to boundary conductance for low-resistance regions.
+"""
 
 from pathlib import Path
 import sys

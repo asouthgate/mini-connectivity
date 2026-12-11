@@ -1,14 +1,18 @@
-#!/usr/bin/env python3
-"""Plot Chudleigh benchmark summaries and saved 2000 x 2000 CG traces."""
+"""Plot browser solver metrics alongside native conjugate gradient residuals.
+
+Read solve time, WASM linear memory, and iteration counts from a browser CSV.
+Read residuals from explicit, low-memory, and mixed-precision solver logs.
+"""
+
 import argparse
 from collections import defaultdict
 import csv
 import math
+import matplotlib
 from pathlib import Path
 import re
 from statistics import mean
 
-import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
@@ -20,21 +24,23 @@ RUN_STYLES = {
     "gmg-lowmem-f32": ("Low-memory f32", "purple", ":", "v"),
     "gmg-mixedp-lowmem": ("Low-memory mixed", "purple", "-.", "^"),
 }
+
 TRACE_MODES = (
     ("gmg", "f64", 1e-4),
     ("gmg-lowmem", "f64", 1e-4),
     ("gmg-mixedp-lowmem", "mixed", 1e-3),
 )
+
 METRICS = (
     ("conn_time_s", "Time (s)"),
     ("conn_mem_mb", "WASM linear memory (MiB)"),
     ("total_iters", "CG iterations"),
 )
+
 CG_SAMPLE = re.compile(
     r"^PROFILE\s+(\d+)\s+CG\s+(CG initial|CG update|final post-sweep \d+/\d+)\s+"
     r"\S+\s+(\S+)", re.IGNORECASE,
 )
-
 
 def read_trace(lines, precision):
     # Mixed precision starts with x = 0 on this nonzero right-hand side.

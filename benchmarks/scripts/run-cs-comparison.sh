@@ -7,36 +7,47 @@ make cli
 
 config_dir=$(mktemp -d)
 trap 'rm -rf "$config_dir"' EXIT
-mkdir -p benchmarks/results
-for trace in benchmarks/results/cs-julia-bench.out benchmarks/results/rust-lowmem-bench.out benchmarks/results/rust-mixed-precision-low-mem-bench.out; do
+results=${1:-benchmarks/results}
+circuitscape_trace="$results/cs-julia-bench.out"
+rust_trace="$results/rust-lowmem-bench.out"
+mixed_trace="$results/rust-mixed-precision-low-mem-bench.out"
+mkdir -p "$results"
+for trace in "$circuitscape_trace" "$rust_trace" "$mixed_trace"; do
   : > "$trace"
 done
 
 for scenario in point_lights dsm linear_res; do
-  output="benchmarks/scenarios/$scenario/output"
+  if [[ $# -gt 0 ]]; then
+    output="$results/scenarios/$scenario"
+  else
+    output="benchmarks/scenarios/$scenario/output"
+  fi
   mkdir -p "$output"
   config="$config_dir/$scenario.ini"
+  sed_output=${output//\\/\\\\}
+  sed_output=${sed_output//&/\\&}
+  sed_output=${sed_output//|/\\|}
   sed -E \
     -e 's/^([[:space:]]*precision[[:space:]]*=).*/\1 double/' \
-    -e "s|^([[:space:]]*output_file[[:space:]]*=).*|\1 $output/circuitscape.out|" \
+    -e "s|^([[:space:]]*output_file[[:space:]]*=).*|\1 $sed_output/circuitscape.out|" \
     -e '/^[[:space:]]*residual_tolerance[[:space:]]*=/d' \
     "benchmarks/scenarios/$scenario/Circuitscape.ini" > "$config"
   printf 'residual_tolerance = 1e-4\n' >> "$config"
 
   for run in {1..5}; do
     echo "$scenario: run $run/5, Circuitscape f64"
-    printf '\nscenario=%s run=%s\nprecision=f64 tol=1e-4\n' "$scenario" "$run" >> benchmarks/results/cs-julia-bench.out
+    printf '\nscenario=%s run=%s\nprecision=f64 tol=1e-4\n' "$scenario" "$run" >> "$circuitscape_trace"
     /usr/bin/time -v julia --startup-file=no -e \
       'using Circuitscape; @assert pkgversion(Circuitscape) == v"6.1.0"; Circuitscape.compute(ARGS[1])' \
-      "$config" >> benchmarks/results/cs-julia-bench.out 2>&1
+      "$config" >> "$circuitscape_trace" 2>&1
 
     for precision in f64 mixed; do
       if [[ "$precision" == mixed ]]; then
-        trace=benchmarks/results/rust-mixed-precision-low-mem-bench.out
+        trace=$mixed_trace
         suffix=_mixed
         tol=1e-3
       else
-        trace=benchmarks/results/rust-lowmem-bench.out
+        trace=$rust_trace
         suffix=
         tol=1e-4
       fi

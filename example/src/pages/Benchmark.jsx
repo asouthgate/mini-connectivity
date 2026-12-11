@@ -54,7 +54,7 @@ function callBenchWorker(fn, args) {
 export default function Benchmark() {
   const [data, setData] = useState(null);
   const { baseData, baseMeta, srcData, gndData, geojsonStr } = data || {};
-  const [reps, setReps] = useState(2);
+  const [reps, setReps] = useState(5);
   const [running, setRunning] = useState(false);
   const [runs, setRuns] = useState([]);
   const [status, setStatus] = useState('Loading Chudleigh data...');

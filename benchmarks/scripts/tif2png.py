@@ -1,3 +1,9 @@
+"""Render Circuitscape and Rust current rasters as PNGs.
+
+Color valid pixels by rescaled current or by percentile within each map.
+The caller supplies both raster paths and the output directory.
+"""
+
 import argparse
 from pathlib import Path
 

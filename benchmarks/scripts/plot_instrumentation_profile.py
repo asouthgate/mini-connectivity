@@ -1,16 +1,21 @@
-#!/usr/bin/env python3
-"""Plot named analytical payloads by algorithm phase."""
+"""Plot solver memory by allocation type and algorithm phase.
+
+Read a JSON profile to plot one solver, or two profiles to compare the
+explicit and low-memory solvers.
+"""
 import argparse
 import json
+import matplotlib
 import sys
 from collections import defaultdict
 
-import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 MB = 1_000_000
+
 SOLVER_LABELS = {'jacobi': 'Jacobi CG', 'mg': 'Explicit MGCG', 'mg-lowmem': 'Low-memory MGCG'}
+
 COMPONENTS = [
     ('inputs', 'Input rasters', '#7f7f7f'),
     ('rhs', 'Separate RHS', '#bdbdbd'),

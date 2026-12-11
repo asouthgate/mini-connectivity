@@ -1,15 +1,18 @@
-#!/usr/bin/env python3
-"""Plot elapsed runtime and peak RSS from mixed, f64 low-memory and Circuitscape traces."""
+"""Compare elapsed time and peak resident memory for Circuitscape and Rust.
+
+Read timing logs from Circuitscape and the f64 and mixed-precision Rust
+low-memory solvers. Plot the results by scenario.
+"""
 
 import argparse
 from collections import defaultdict
 import re
 from pathlib import Path
+import numpy as np
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 
 
 LABELS = {"dsm": "Digital surface\nmodel", "linear_res": "Linear resistance", "point_lights": "Point lights"}

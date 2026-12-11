@@ -1,5 +1,9 @@
-#!/usr/bin/env python3
-"""Plot minimum, median, maximum, and current-rank standard deviation."""
+"""Plot how current percentiles change with sampled light resistance.
+
+Read the plotting cache and show current percentile maps for the lowest,
+middle, and highest light-resistance maxima, plus the per-pixel standard
+deviation of current percentiles across all samples.
+"""
 
 import argparse
 from pathlib import Path
