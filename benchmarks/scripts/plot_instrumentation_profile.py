@@ -1,16 +1,21 @@
-#!/usr/bin/env python3
-"""Plot named analytical payloads by algorithm phase."""
+"""Plot solver memory by allocation type and algorithm phase.
+
+Read a JSON profile to plot one solver, or two profiles to compare the
+explicit and low-memory solvers.
+"""
 import argparse
 import json
+import matplotlib
 import sys
 from collections import defaultdict
 
-import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 MB = 1_000_000
+
 SOLVER_LABELS = {'jacobi': 'Jacobi CG', 'mg': 'Explicit MGCG', 'mg-lowmem': 'Low-memory MGCG'}
+
 COMPONENTS = [
     ('inputs', 'Input rasters', '#7f7f7f'),
     ('rhs', 'Separate RHS', '#bdbdbd'),
@@ -39,11 +44,13 @@ COMPONENTS = [
 
 
 def load(filename=None):
+    """Read a JSON profile from the given file or standard input."""
     with open(filename) if filename else sys.stdin as stream:
         return [json.load(stream)]
 
 
 def phase_components(phase):
+    """Sum bytes by allocation category and validate the phase total."""
     values = defaultdict(int)
     for obj in phase['objects']:
         values[obj['category']] += obj['bytes']
@@ -56,6 +63,7 @@ def phase_components(phase):
 
 
 def stacked(ax, indices, components):
+    """Draw stacked memory bars and return the largest total in megabytes."""
     bottom = [0.0] * len(indices)
     for key, label, color in COMPONENTS:
         values = [entry.get(key, 0) / MB for entry in components]
@@ -71,6 +79,7 @@ def stacked(ax, indices, components):
 
 
 def plot_hierarchy(rows, out_prefix, comparison=False):
+    """Save the per-phase memory breakdown for one or two solvers."""
     if comparison:
         records = sorted(rows, key=lambda row: row['solver'] == 'mg-lowmem')
         output = f'{out_prefix}_comparison.png'

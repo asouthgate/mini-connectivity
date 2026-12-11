@@ -3,7 +3,10 @@ use mini_connectivity::pipeline::{self, ExecutionOptions, Grid, OutputLayer, Pip
 use mini_connectivity::raster::downsample_raster;
 use mini_connectivity::raster::io::{parse_asc, write_raster, AscGrid, RasterGrid};
 use mini_connectivity::raster::rasterize::{rasterize_values, GeoTransform};
-use std::{fs, path::Path};
+use std::{
+    env, fs,
+    path::{Path, PathBuf},
+};
 
 const DATA_DIR: &str = "example/public/geodata";
 const MODEL_PATH: &str = "example/chudleigh-model.json";
@@ -95,7 +98,8 @@ fn downsample_grid(grid: &AscGrid, resolution: usize) -> AscGrid {
     }
 }
 
-fn write_grid(path: String, grid: &AscGrid, data: &[f64]) {
+fn write_grid(path: impl AsRef<Path>, grid: &AscGrid, data: &[f64]) {
+    let path = path.as_ref();
     let grid = RasterGrid {
         nrows: grid.nrows,
         ncols: grid.ncols,
@@ -109,28 +113,30 @@ fn write_grid(path: String, grid: &AscGrid, data: &[f64]) {
         ],
         crs: None,
     };
-    write_raster(Path::new(&path), &grid, data)
-        .unwrap_or_else(|error| panic!("could not write {path}: {error}"));
+    write_raster(path, &grid, data)
+        .unwrap_or_else(|error| panic!("could not write {}: {error}", path.display()));
 }
 
-fn write_resistance(base: &AscGrid, features: &FeatureCollection) {
+fn write_resistance(output_dir: &Path, base: &AscGrid, features: &FeatureCollection) {
     let resistance = build_resistance(base, features)
         .unwrap_or_else(|error| panic!("could not prepare Chudleigh resistance: {error}"));
     write_grid(
-        format!("{OUTPUT_DIR}/resistance_{}.asc", base.ncols),
+        output_dir.join(format!("resistance_{}.asc", base.ncols)),
         base,
         &resistance,
     );
 }
 
 fn main() {
+    let output_dir = env::var_os("CHUDLEIGH_OUTPUT_DIR")
+        .map_or_else(|| PathBuf::from(OUTPUT_DIR), PathBuf::from);
     let geojson = fs::read_to_string(format!("{DATA_DIR}/all_features_2000.geojson"))
         .expect("could not read Chudleigh GeoJSON");
     let GeoJson::FeatureCollection(features) = geojson.parse().expect("invalid Chudleigh GeoJSON")
     else {
         panic!("expected a Chudleigh GeoJSON feature collection");
     };
-    fs::create_dir_all(OUTPUT_DIR).expect("could not create Chudleigh output directory");
+    fs::create_dir_all(&output_dir).expect("could not create Chudleigh output directory");
     for layer in ["base_resistance", "source", "ground"] {
         let grid = parse_asc(format!("{DATA_DIR}/{layer}_2000.asc"));
         assert_eq!(
@@ -146,11 +152,11 @@ fn main() {
                 &smaller.data,
             );
             if layer == "base_resistance" {
-                write_resistance(&smaller, &features);
+                write_resistance(&output_dir, &smaller, &features);
             }
         }
         if layer == "base_resistance" {
-            write_resistance(&grid, &features);
+            write_resistance(&output_dir, &grid, &features);
         }
     }
     for resolution in [500, 1000] {

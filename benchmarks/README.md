@@ -1,145 +1,49 @@
 # Benchmarks
 
-This repository contains code for benchmarking used for the repository paper and performance assessment.
-For details on these benchmarks, the paper should be consulted. Detailed information is not duplicated
-in this README.
+See the [paper](../docs/paper) for benchmark details and the [data sources](../docs/data-sources.md) for input attribution.
 
-## Dependencies
+## Build and run with Docker
 
-These loose benchmarking scripts require Julia, Python3, and a few dependencies, including Circuitscape.
+From the repository root, build the image containing Rust, wasm-pack, Node.js, the Python plotting dependencies, Julia, and Circuitscape 6.1.0.
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python3 -m pip install numpy matplotlib rasterio scipy
-julia --startup-file=no -e 'using Pkg; Pkg.add(Pkg.PackageSpec(name="Circuitscape", version="6.1.0"))'
+docker build -t mini-connectivity-benchmarks -f docker/Dockerfile.benchmarks docker
 ```
 
-## Scenarios
-
-Scenarios are described in `docs/paper`. There are three scenarios derived from real data. 
-See [data sources and attribution](../docs/data-sources.md) for the bundled
-inputs used by the benchmarks.
-
-Using these scenarios requires building. Run:
+Run the benchmarks from your checkout root and pass `--output-dir PATH`. Choose a directory inside the checkout so the results are available on the host. The runner creates that directory, builds the native CLI and profiling executable, and prepares the scenario inputs.
 
 ```sh
-make bench
-python3 benchmarks/scripts/scenario_metrics.py
+docker run --rm --user "$(id -u):$(id -g)" \
+  --volume "$PWD:$PWD" --workdir "$PWD" \
+  mini-connectivity-benchmarks ./benchmarks/benchmark.sh --output-dir benchmark-output
 ```
 
-## Comparison
+## Optional browser benchmark
 
-To run the Circuitscape-to-rust benchmarking comparison. Run:
+Pass `--benchmark-csv PATH` to also generate `docs/paper/figures/benchmarking.png` from a browser export and the Chudleigh residual traces. Manual preparation of this file is required because the benchmarking is run directly in the browser.
+
+To get the CSV, start the browser example in Docker. This builds the Wasm library, prepares the browser inputs, and installs the example dependencies. The example uses the `mini-connectivity` version pinned in its package files.
 
 ```sh
-make bench
-bash benchmarks/scripts/run-cs-comparison.sh
-python3 benchmarks/scripts/plot_cs_vs_rust_lowmem.py \
-  benchmarks/results/rust-mixed-precision-low-mem-bench.out \
-  benchmarks/results/rust-lowmem-bench.out benchmarks/results/cs-julia-bench.out \
-  docs/paper/figures/cs_vs_wasm.png
+docker run --rm --user "$(id -u):$(id -g)" \
+  --volume "$PWD:$PWD" --workdir "$PWD" --publish 127.0.0.1:8080:8080 \
+  mini-connectivity-benchmarks bash -c \
+  'make build bench-inputs && npm ci --prefix example && npm run dev --prefix example -- --host 0.0.0.0 --strictPort'
 ```
 
-### Paper current-map comparison
-
-To generate the single-image Circuitscape and Rust image comparison with raster errors in raw and rescaled units, run:
+Open [the solver benchmark](http://localhost:8080/benchmark), make sure to navigate to the `solver-benchmark` tab. Enter the number of repetitions. Then, click **Run**, wait for it to finish, and click **Download CSV**. Stop the server and save or move the downloaded file to the checkout root as `benchmark.csv`.
 
 ```sh
-bash benchmarks/scripts/run-paper-current-comparison.sh
+docker run --rm --user "$(id -u):$(id -g)" \
+  --volume "$PWD:$PWD" --workdir "$PWD" \
+  mini-connectivity-benchmarks ./benchmarks/benchmark.sh \
+  --output-dir benchmark-output --benchmark-csv benchmark.csv
 ```
 
-## Browser
+## Outputs
 
-Some of the paper benchmarks are run directly from the browser. 
-To build these, run:
-
-```sh
-make serve
-```
-
-Navigate to the relevant tabs, run the benchmarks, download the csv file, and then run:
-
-## Chudleigh benchmark and convergence figure
-
-From the repository root, generate the three residual traces:
-
-```sh
-make bench
-cargo build --release --features developer --bin mini-connectivity-profile
-mkdir -p benchmarks/results
-target/release/mini-connectivity-profile \
-  --resistance benchmarks/results/chudleigh/resistance_2000.asc \
-  --source example/public/geodata/source_2000.asc --ground example/public/geodata/ground_2000.asc \
-  --ground-mode shunt --solver mg --precision f64 --residuals \
-  > /dev/null 2> benchmarks/results/chudleigh-explicit.log
-target/release/mini-connectivity-profile \
-  --resistance benchmarks/results/chudleigh/resistance_2000.asc \
-  --source example/public/geodata/source_2000.asc --ground example/public/geodata/ground_2000.asc \
-  --ground-mode shunt --solver mg-lowmem --precision f64 --residuals \
-  > /dev/null 2> benchmarks/results/chudleigh-lowmem.log
-target/release/mini-connectivity-profile \
-  --resistance benchmarks/results/chudleigh/resistance_2000.asc \
-  --source example/public/geodata/source_2000.asc --ground example/public/geodata/ground_2000.asc \
-  --ground-mode shunt --solver mg-lowmem --precision mixed --residuals \
-  > /dev/null 2> benchmarks/results/chudleigh-mixed.log
-```
-
-Plot the benchmark CSV and saved traces together:
-
-```sh
-python3 benchmarks/scripts/plot_benchmark.py benchmarks/data/benchmarks.csv \
-  benchmarks/results/chudleigh-explicit.log benchmarks/results/chudleigh-lowmem.log \
-  benchmarks/results/chudleigh-mixed.log --output docs/paper/figures/benchmarking.png
-```
-
-## Instrumentation
-
-Build the developer-only profiling executable with `--features developer`.
-Pass aligned ASC or GeoTIFF files with `--resistance`, `--source`, and `--ground`. Add
-`--timings` for timing tables or `--residuals` for residual traces on stderr.
-
-Some instrumentation code has been developed. To make use of this for memory profiling, run:
-
-```sh
-make bench
-mkdir -p benchmarks/results
-cargo run --profile release-prof --features developer --bin mini-connectivity-profile -- \
-  --resistance benchmarks/results/chudleigh/resistance_500.asc \
-  --source example/public/geodata/source_500.asc --ground example/public/geodata/ground_500.asc \
-  --solver mg --ground-mode shunt > benchmarks/results/profile.json
-python3 benchmarks/scripts/plot_instrumentation_profile.py benchmarks/results/profile.json
-```
-
-Then run with `--solver mg-lowmem` for the `lowmem` version:
-
-```sh
-cargo run --profile release-prof --features developer \
-  --bin mini-connectivity-profile -- \
-  --resistance benchmarks/results/chudleigh/resistance_500.asc \
-  --source example/public/geodata/source_500.asc --ground example/public/geodata/ground_500.asc \
-  --solver mg-lowmem --ground-mode shunt > profile-lowmem.json
-python3 benchmarks/scripts/plot_instrumentation_profile.py profile-lowmem.json
-```
-
-To visualise these results run:
-
-```
-python3 benchmarks/scripts/plot_instrumentation_profile.py profile-lowmem.json
-```
-
-## Sensitivity analysis
-
-For the sensitivity analysis, three scripts are required.
-The first generates current maps across light resistance parameters for the point-lights scenario using native sampling.
-The second post-processes this, ready for plotting.
-The third plots the results. Step 2 and 3 are decoupled because iterating over image results and
-aggregating them can be slow.
-
-```sh
-make cli
-/usr/bin/time -v bash benchmarks/scripts/run-sampling.sh tmp_sampling
-python3 benchmarks/scripts/postprocess_light_samples.py tmp_sampling
-python3 benchmarks/scripts/plot_light_samples.py \
-  --cache tmp_sampling/plot_data.npz --output docs/paper/figures/current-standard-deviation.png
-```
+- The terminal shows scenario metrics, raster error summaries, and sampling time and memory usage. With a CSV it also shows convergence summaries.
+- The selected output directory contains Circuitscape and Rust timing logs, Chudleigh residual traces, and memory profiles as JSON and PNG files.
+- Its `chudleigh/` subdirectory contains the prepared Chudleigh resistance rasters, and `scenarios/` contains per-scenario Circuitscape and Rust current maps as ASC and PNG files.
+- Its `figures/` subdirectory contains the timing comparison (`cs_vs_wasm.png`), Chudleigh current maps (`circuitscape_current.png` and `rust_low_memory_current.png`), and sensitivity figure (`current-standard-deviation.png`). Passing a CSV also generates `benchmarking.png` there.
+- Each run saves its sensitivity samples and plotting cache in a fresh `sampling.*` directory. Use a different output directory to keep the other results from an earlier run.

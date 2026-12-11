@@ -60,14 +60,14 @@ pub fn solve_raster_sources_mg_mixed_with_options(
     let mut product = vec![0.0_f32; n];
     let norm = dot(source, source).sqrt();
     let mut iterations = 0;
+    if options.profile {
+        profile::mixed_sample(0, "CG initial", None, mg.fine_stencil(), source, &x);
+    }
     if norm > 0.0 {
-        if options.profile { profile::iteration(0); }
         mg.apply(&r, &mut z);
         p.copy_from_slice(&z);
         let mut rz = dot(&r, &z);
-        for iter in 0..max_iter {
-            iterations = iter + 1;
-            if options.profile { profile::iteration(iterations); }
+        for iteration in 1..=max_iter {
             let timer = timing::timer(None, "CG matrix-vector product");
             mg.fine_operator().matvec(&p, &mut product);
             drop(timer);
@@ -78,6 +78,7 @@ pub fn solve_raster_sources_mg_mixed_with_options(
                 x[i] += alpha * p[i] as f64;
                 r[i] = (r[i] as f64 - alpha * product[i] as f64) as f32;
             }
+            iterations = iteration;
             if options.profile { profile::mixed_sample(iterations, "CG update", None, mg.fine_stencil(), source, &x); }
             if dot(&r, &r).sqrt() / norm < tol {
                 let timer = timing::timer(None, "Reliable residual update");
@@ -102,6 +103,9 @@ pub fn solve_raster_sources_mg_mixed_with_options(
     drop(solve_timer);
     let smoothing = timing::timer(Some(0), "Final post-smoothing");
     let omega = options.l0omega.unwrap_or(0.95);
+    if options.profile && options.l0postnu > 0 {
+        profile::mixed_sample(iterations, "Before final smoothing", None, mg.fine_stencil(), source, &x);
+    }
     for sweep in 0..options.l0postnu {
         for i in 0..n {
             let (ax, diagonal) = mg.fine_stencil().row_f64(i, &x);

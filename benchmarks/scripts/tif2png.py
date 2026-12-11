@@ -1,3 +1,9 @@
+"""Render Circuitscape and Rust current rasters as PNGs.
+
+Color valid pixels by rescaled current or by percentile within each map.
+The caller supplies both raster paths and the output directory.
+"""
+
 import argparse
 from pathlib import Path
 
@@ -11,6 +17,7 @@ from compare_rasters import read_current, rescale_current
 
 
 def current_percentiles(current):
+    """Rank valid currents and give ties their midpoint percentile."""
     valid = ~np.ma.getmaskarray(current)
     values = current.data[valid]
     if values.size == 0:
@@ -24,6 +31,7 @@ def current_percentiles(current):
 
 
 def render_current(current, output_path, quantile, colorbar):
+    """Save a current map as a PNG using percentile or rescaled current colors."""
     if quantile:
         plot_values = current_percentiles(current)
         normalization = Normalize(vmin=0, vmax=100)
@@ -46,6 +54,7 @@ def render_current(current, output_path, quantile, colorbar):
 
 
 def main():
+    """Save the Circuitscape and Rust current maps as separate PNGs."""
     parser = argparse.ArgumentParser(description="Render two current rasters as PNGs.")
     parser.add_argument("circuitscape_path")
     parser.add_argument("rust_path")

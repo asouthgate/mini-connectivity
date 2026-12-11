@@ -1,0 +1,29 @@
+FROM julia:1.12-bookworm AS julia
+FROM rust:1.96-bookworm
+
+COPY --from=julia /usr/local/julia /usr/local/julia
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libgdal-dev make nodejs npm pkg-config python3-venv time \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV PATH="/opt/benchmark-python/bin:/usr/local/julia/bin:${PATH}" \
+    JULIA_PROJECT=/opt/benchmark-julia
+
+RUN python3 -m venv /opt/benchmark-python \
+    && python3 -m pip install --no-cache-dir numpy matplotlib rasterio scipy
+RUN JULIA_DEPOT_PATH=/opt/benchmark-julia-depot: julia --startup-file=no -e \
+    'using Pkg; Pkg.add(Pkg.PackageSpec(name="Circuitscape", version="6.1.0"))'
+
+ARG WASM_NIGHTLY=nightly-2025-11-15
+RUN rustup target add wasm32-unknown-unknown \
+    && rustup toolchain install "${WASM_NIGHTLY}" --profile minimal \
+        --component rust-src --target wasm32-unknown-unknown \
+    && cargo install --locked wasm-pack --version 0.13.1
+
+ENV WASM_NIGHTLY=${WASM_NIGHTLY} \
+    HOME=/tmp \
+    CARGO_HOME=/tmp/benchmark-cargo \
+    JULIA_DEPOT_PATH=/tmp/benchmark-julia-depot:/opt/benchmark-julia-depot:
+
+CMD ["./benchmarks/benchmark.sh"]
