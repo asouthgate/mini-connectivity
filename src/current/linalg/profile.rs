@@ -367,6 +367,22 @@ mod tests {
     }
 
     #[test]
+    fn cg_breakdown_before_update_keeps_iteration_zero() {
+        let _scope = Scope::new(true);
+        let op = CountedOperator { matvecs: Cell::new(0), rows: Cell::new(0) };
+        let preconditioner = pcg::JacobiPreconditioner::new(&op);
+        // The RHS passes the initial norm check, but p^T A p is too small for an update.
+        let result = pcg::cg_solve_precond_profiled(&op, &[1.1e-15, 0.0], 1, 1e-10, &preconditioner);
+        assert_eq!(result.iters, 0);
+        assert_eq!(result.v, vec![0.0, 0.0]);
+        let rows = events();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].iteration, 0);
+        assert_eq!(rows[0].phase, "CG initial");
+        assert_eq!(rows[0].relative, 1.0);
+    }
+
+    #[test]
     fn ordinary_and_verbose_cg_do_no_diagnostic_operator_work() {
         for verbose in [false, true] {
             let _timing = timing::Scope::new(verbose);

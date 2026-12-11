@@ -26,9 +26,9 @@ RUN_STYLES = {
 }
 
 TRACE_MODES = (
-    ("gmg", "f64", 1e-4),
-    ("gmg-lowmem", "f64", 1e-4),
-    ("gmg-mixedp-lowmem", "mixed", 1e-3),
+    ("gmg", 1e-4),
+    ("gmg-lowmem", 1e-4),
+    ("gmg-mixedp-lowmem", 1e-3),
 )
 
 METRICS = (
@@ -42,10 +42,11 @@ CG_SAMPLE = re.compile(
     r"\S+\s+(\S+)", re.IGNORECASE,
 )
 
-def read_trace(lines, precision):
-    # Mixed precision starts with x = 0 on this nonzero right-hand side.
-    residuals = [1.0] if precision == "mixed" else []
+def read_trace(lines):
+    residuals = []
     final_sample = None
+    sweeps_seen = 0
+    expected_sweep_count = None
     problems = []
     for line in lines:
         match = CG_SAMPLE.match(line)
@@ -60,18 +61,26 @@ def read_trace(lines, precision):
             raise ValueError(f"Invalid residual at CG iteration {iteration}")
         if phase.lower().startswith("final post-sweep"):
             sweep, sweep_count = map(int, phase.split()[-1].split("/"))
+            if expected_sweep_count is None:
+                expected_sweep_count = sweep_count
+            if (not residuals or iteration != len(residuals) - 1
+                    or sweep != sweeps_seen + 1 or sweep > sweep_count
+                    or sweep_count != expected_sweep_count):
+                raise ValueError(f"Unexpected final smoothing sweep {sweep}/{sweep_count} at CG iteration {iteration}")
+            sweeps_seen = sweep
             if sweep == sweep_count:
-                final_sample = (iteration, residual)
+                final_sample = residual
         else:
-            if iteration != len(residuals):
-                raise ValueError(f"Unexpected CG iteration {iteration}")
+            expected_phase = "cg update" if residuals else "cg initial"
+            if sweeps_seen or iteration != len(residuals) or phase.lower() != expected_phase:
+                raise ValueError(f"Unexpected {phase} at CG iteration {iteration}")
             residuals.append(residual)
-    if len(residuals) < 2 or final_sample is None or final_sample[0] != len(residuals) - 1:
+    if final_sample is None:
         raise ValueError("Incomplete CG trace" + (f": {'; '.join(problems)}" if problems else ""))
     errors = [line for line in problems if not line.startswith("Warning:")]
     if any(not line.startswith("error: solve did not meet tolerance:") for line in errors):
         raise ValueError("; ".join(errors))
-    return residuals, final_sample[1], not errors
+    return residuals, final_sample, not errors
 
 
 def load_benchmarks(csv_path):
@@ -115,10 +124,10 @@ def plot_resolution_metrics(axes, samples):
 
 
 def plot_convergence(axis, trace_paths):
-    for trace_path, (run, precision, tolerance) in zip(trace_paths, TRACE_MODES):
+    for trace_path, (run, tolerance) in zip(trace_paths, TRACE_MODES):
         label, color, linestyle, marker = RUN_STYLES[run]
         with trace_path.open() as trace:
-            residuals, final_residual, converged = read_trace(trace, precision)
+            residuals, final_residual, converged = read_trace(trace)
         iterations = len(residuals) - 1
         print(f"{label}: {iterations} iterations, final relative residual {final_residual:.6e}, "
               f"tolerance {tolerance:.0e} {'met' if converged else 'missed'}")

@@ -106,7 +106,6 @@ fn cg_solve_precond_impl<F: Real, const PROFILE: bool>(
     drop(phase_timer);
     let mut iters = 0;
     for iter in 0..max_iter {
-        iters = iter + 1;
         let phase_timer = timing::timer_if(timing_scope.outer, None, "CG matrix-vector product");
         laplacian.matvec(&p, &mut lp);
         drop(phase_timer);
@@ -128,10 +127,11 @@ fn cg_solve_precond_impl<F: Real, const PROFILE: bool>(
             v[i] += alpha * p[i];
             r[i] -= alpha * lp[i];
         }
+        iters = iter + 1;
 
         let r_norm = dot(&r, &r).sqrt();
         if PROFILE {
-            phase_timer.exclude(|| profile::global_sample(iter + 1, "CG update", laplacian, s, &v));
+            phase_timer.exclude(|| profile::global_sample(iters, "CG update", laplacian, s, &v));
         }
 
         if r_norm / s_norm < tol { break; }
